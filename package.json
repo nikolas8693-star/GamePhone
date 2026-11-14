@@ -1,0 +1,8 @@
+{
+  "name": "gamephone",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Emulatore Game Boy, Game Boy Color e Game Boy Advance come web app",
+  "scripts": { "build": "node src/build.js" },
+  "devDependencies": { "typescript": "^5.6.0" }
+}

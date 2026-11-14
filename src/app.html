@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gamephone">
+<meta name="application-name" content="Gamephone">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gamephone</title>
+<style>
+:root{
+  --bg:#0b0b10; --panel:#14141c; --panel2:#1c1c27; --line:#2a2a39; --text:#f3f3f8; --muted:#9696ab;
+  --accent:#8f7dff; --accent2:#55d0ff; --danger:#ff5d6c; --r:18px;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+  --vh:100vh;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-appearance:none}
+input{font:inherit}
+.hidden{display:none!important}
+
+/* ---------- Libreria ---------- */
+#library{min-height:100%;padding:calc(var(--st) + 18px) calc(var(--sr) + 20px) calc(var(--sb) + 100px) calc(var(--sl) + 20px);max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:38px;height:38px;border-radius:10px;flex:none;display:block}
+.brand h1{font-size:24px;margin:0;letter-spacing:-.02em}
+.brand small{display:block;white-space:nowrap;color:var(--muted);font-size:12px;margin-top:-2px}
+.ibtn{height:40px;min-width:40px;padding:0 14px;border-radius:12px;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;transition:transform .12s,background .15s}
+.ibtn:active{transform:scale(.95)}
+.ibtn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(143,125,255,.3)}
+.ibtn svg{width:18px;height:18px}
+.ibtn.sq{padding:0;width:40px}
+.ibtn.plus{width:44px;height:44px;border-radius:14px}.ibtn.plus svg{width:22px;height:22px}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:8px calc(var(--sr) + 12px) calc(var(--sb) + 8px) calc(var(--sl) + 12px);background:rgba(16,16,22,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tab{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.tab svg{width:24px;height:24px;margin-bottom:3px}
+.tab.on{color:var(--accent)}
+body.playing #tabbar{display:none}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:26px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{text-align:left;padding:0;display:block;width:100%}
+.cover{position:relative;width:100%;padding-top:90%;border-radius:16px;overflow:hidden;background:var(--panel2);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
+.card:active .cover{transform:scale(.97)}
+.cover>*{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.cover img{object-fit:cover;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated}
+.cover .art{display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+.cover .art b{font-size:19px;line-height:1.05;letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.35);word-break:break-word}
+.cover .art::before{content:"";position:absolute;right:-18%;top:-18%;width:70%;height:70%;border-radius:50%;background:rgba(255,255,255,.14)}
+.badge{position:absolute!important;top:9px!important;left:9px!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);letter-spacing:.04em}
+.card .name{margin-top:9px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{color:var(--muted);font-size:12px;margin-top:1px}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:34px 22px;text-align:center;color:var(--muted)}
+.empty .big{font-size:18px;color:var(--text);font-weight:700;margin:8px 0 6px}
+.empty .ibtn{margin-top:16px}
+.drop-hint{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(11,11,16,.85);display:flex;align-items:center;justify-content:center;z-index:60;font-size:20px;font-weight:700;border:3px dashed var(--accent);border-radius:24px;margin:12px}
+.foot{margin-top:34px;color:var(--muted);font-size:12px;text-align:center;line-height:1.6}
+
+/* ---------- Sheet ---------- */
+#backdrop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);z-index:50;opacity:0;transition:opacity .2s;display:flex;align-items:flex-end;justify-content:center}
+#backdrop.show{opacity:1}
+.sheet{width:100%;max-width:520px;max-height:calc(var(--vh) - var(--st) - 30px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-radius:24px 24px 0 0;padding:10px 20px calc(var(--sb) + 22px);transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.9,.3,1);-webkit-user-select:none}
+#backdrop.show .sheet{transform:none}
+@media (min-width:700px) and (min-height:500px){ #backdrop{align-items:center} .sheet{border-radius:24px;padding-bottom:22px} }
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 10px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.big-btn{height:52px;border-radius:15px;background:var(--panel2);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px}
+.big-btn.primary{background:var(--accent);color:#fff}
+.big-btn svg{width:20px;height:20px}
+.list{background:var(--panel2);border-radius:15px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);min-height:50px}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li small{display:block;color:var(--muted);font-size:12px}
+.li.danger{color:var(--danger)}
+.li svg{width:19px;height:19px;flex:none;opacity:.85}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.slot{background:var(--panel2);border-radius:12px;overflow:hidden;text-align:center;font-size:11px;color:var(--muted);padding:0 0 6px;position:relative}
+.slot .th{width:100%;padding-top:90%;position:relative;background:#000}
+.slot .th img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated}
+.slot .th span{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--line)}
+.slot b{display:block;color:var(--text);font-size:12px;margin-top:5px}
+.seg{display:flex;background:var(--panel2);border-radius:13px;padding:4px;gap:4px}
+.seg button{flex:1;height:36px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.pal{background:var(--panel2);border-radius:13px;padding:10px;text-align:left;font-size:13px;font-weight:600;border:2px solid transparent}
+.pal.on{border-color:var(--accent)}
+.sw{display:flex;height:16px;border-radius:5px;overflow:hidden;margin-bottom:7px}
+.sw i{flex:1}
+.toggle{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(20px)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;color:var(--text);min-width:70px;text-align:center}
+.kbd.wait{border-color:var(--accent);color:var(--accent)}
+.tin{width:100%;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 14px;-webkit-user-select:text;user-select:text}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-30px);opacity:0;visibility:hidden;background:rgba(30,30,42,.96);border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;z-index:80;transition:transform .25s;max-width:90vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+
+/* ---------- Player ---------- */
+#player{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;overflow:hidden;touch-action:none;display:flex;flex-direction:column}
+#screen-area{flex:none;display:flex;justify-content:center;align-items:center;padding:calc(var(--st) + 52px) 10px 10px;position:relative}
+#screen-box{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.6)}
+#screen{display:block;width:100%;height:100%;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated;image-rendering:crisp-edges;-ms-interpolation-mode:nearest-neighbor}
+#screen-box.smooth #screen{image-rendering:auto}
+#lcd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none;background:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)}
+#screen-box.lcd #lcd{display:block}
+#topbar{position:absolute;top:calc(var(--st) + 8px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#e8e8f0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill svg{width:16px;height:16px}
+.pill.on{background:var(--accent);color:#fff}
+#fps{font:600 11px ui-monospace,Menlo,monospace;color:#7f7;opacity:.8}
+#controls{flex:1;position:relative;min-height:220px}
+#controls .ctl{position:absolute;opacity:var(--cop,.9)}
+.dpad{width:var(--dps);height:var(--dps)}
+.dpad .arm{position:absolute;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge)}
+.dpad .h{left:0;right:0;top:33.3%;height:33.4%;border-radius:9px}
+.dpad .v{top:0;bottom:0;left:33.3%;width:33.4%;border-radius:9px}
+.dpad .c{position:absolute;left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:var(--btn)}
+.dpad i{position:absolute;width:33.4%;height:33.4%;display:flex;align-items:center;justify-content:center;transition:background .06s}
+.dpad i::after{content:"";width:0;height:0;border:6px solid transparent;opacity:.45}
+.dpad i.u{left:33.3%;top:0;border-radius:9px 9px 0 0}.dpad i.u::after{border-bottom-color:var(--btn-ink);margin-top:-6px}
+.dpad i.d{left:33.3%;bottom:0;border-radius:0 0 9px 9px}.dpad i.d::after{border-top-color:var(--btn-ink);margin-bottom:-6px}
+.dpad i.l{left:0;top:33.3%;border-radius:9px 0 0 9px}.dpad i.l::after{border-right-color:var(--btn-ink);margin-left:-6px}
+.dpad i.r{right:0;top:33.3%;border-radius:0 9px 9px 0}.dpad i.r::after{border-left-color:var(--btn-ink);margin-right:-6px}
+.dpad i.on{background:var(--btn-press)}.dpad i.on::after{opacity:.9}
+.gbtn{width:var(--bs);height:var(--bs);border-radius:50%;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--btn-ink);transition:transform .05s,background .05s}
+.gbtn.on{transform:scale(.92);background:var(--btn-press)}
+.sbtn{height:26px;width:70px;border-radius:13px;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--btn-ink);transition:transform .05s,background .05s}
+.sbtn.on{transform:scale(.94);background:var(--btn-press)}
+.shbtn{width:88px;height:34px;border-radius:10px;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:none;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--btn-ink);transition:transform .05s,background .05s}
+#player.gba .shbtn{display:flex}
+.shbtn.on{transform:scale(.94);background:var(--btn-press)}
+#player{background:var(--body,#0b0b0d);transition:background .25s}
+#player .pill{background:var(--pill);color:var(--ink)}
+#player .pill.on{background:var(--accent);color:#fff}
+#screen-box{box-shadow:0 0 0 var(--bezel-w,0px) var(--bezel,#000),0 14px 40px rgba(0,0,0,.35)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+/* compatibilità Safari datati: niente gap nei flex, grid con ripiego */
+.top,.brand,.ibtn,.row,.li,.pill,.seg,.big-btn{gap:0}
+.top>*+*{margin-left:12px}.brand>*+*{margin-left:10px}.row>*+*{margin-left:10px}.li>*+*{margin-left:12px}.seg>*+*{margin-left:4px}
+.ibtn svg+span{margin-left:7px}.pill svg{margin-right:7px}.big-btn svg{margin-right:9px}
+.grid{display:flex;flex-wrap:wrap;margin:-9px}.grid>*{width:calc(50% - 18px);margin:9px}
+.slots{display:flex}.slots>*{flex:1;min-width:0}.slots>*+*{margin-left:9px}
+.pals{display:flex;flex-wrap:wrap;margin:-4px}.pals>*{width:calc(50% - 8px);margin:4px}
+@media (min-width:600px){.grid>*{width:calc(25% - 18px)}.pals>*{width:calc(33.33% - 8px)}}
+@supports (display:grid){
+ .grid{display:grid;margin:0;grid-gap:18px}.grid>*{width:auto;margin:0}
+ .pals{display:grid;margin:0;grid-gap:9px}.pals>*{width:auto;margin:0}
+}
+#pause-ind{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-weight:800;letter-spacing:.12em;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- LIBRERIA -->
+  <section id="library">
+    <div class="top">
+      <div class="brand"><img class="logo" src="icon-192.png" alt=""><div><h1>Gamephone</h1><small>GB · GBC · GBA</small></div></div>
+      <button class="ibtn primary sq plus" id="btn-add" title="Aggiungi giochi" aria-label="Aggiungi giochi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <div id="lib-games"></div>
+    <div class="section-title">Homebrew incluso</div>
+    <div class="grid" id="lib-builtin"></div>
+    <div class="foot">Le ROM e i salvataggi restano solo in questo browser, su questo dispositivo.<br>Formati: .gb, .gbc, .gba, .zip · Tastiera: frecce, X = A, Z = B, Invio = Start, Shift destro = Select, Spazio = avanti veloce, Esc = menu</div>
+  </section>
+  <nav id="tabbar">
+    <button class="tab on" id="tab-lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Libreria</button>
+    <button class="tab" id="tab-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Impostazioni</button>
+  </nav>
+
+  <!-- PLAYER -->
+  <section id="player" class="hidden">
+    <div id="topbar">
+      <button class="pill" id="btn-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <span id="fps" class="hidden"></span>
+      <button class="pill" id="btn-ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z"/></svg><span id="ff-lbl">×1</span></button>
+    </div>
+    <div id="screen-area">
+      <div id="screen-box"><canvas id="screen" width="160" height="144"></canvas><div id="lcd"></div><div id="pause-ind" class="hidden">IN PAUSA</div></div>
+    </div>
+    <div id="controls">
+      <div class="ctl dpad" data-c="dpad"><div class="arm h"></div><div class="arm v"></div><div class="c"></div><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i></div>
+      <div class="ctl gbtn" data-c="b">B</div>
+      <div class="ctl gbtn" data-c="a">A</div>
+      <div class="ctl sbtn" data-c="select">SELECT</div>
+      <div class="ctl sbtn" data-c="start">START</div>
+      <div class="ctl shbtn" data-c="l">L</div>
+      <div class="ctl shbtn" data-c="r">R</div>
+    </div>
+  </section>
+</div>
+
+<div id="backdrop" class="hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="file-add" multiple class="hidden">
+<input type="file" id="file-sav" class="hidden">
+
+<script>
+/*CORE*/
+</script>
+<script>
+(function () {
+'use strict';
+const { GameBoy } = window.NovaGB;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const K = { RIGHT: 1, LEFT: 2, UP: 4, DOWN: 8, A: 16, B: 32, SELECT: 64, START: 128, L: 256, R: 512 };
+const FRAME_MS = 1000 / 59.7275;
+const DEMO_B64 = '__DEMO_B64__';
+
+const PALETTES = [
+  { id: 'dmg', name: 'Verde classico', bg: [0xE0F8D0, 0x88C070, 0x346856, 0x081820] },
+  { id: 'pocket', name: 'Pocket', bg: [0xC4CFA1, 0x8B956D, 0x4D533C, 0x1F1F1F] },
+  { id: 'gray', name: 'Scala di grigi', bg: [0xFFFFFF, 0xAAAAAA, 0x555555, 0x000000] },
+  { id: 'amber', name: 'Ambra', bg: [0xFFE9C5, 0xE0A25A, 0x9C5534, 0x2E1A20] },
+  { id: 'gbc', name: 'Colori GBC', bg: [0xFFFFFF, 0x63A5FF, 0x0000FF, 0x000000], o0: [0xFFFFFF, 0xFF8484, 0x943A3A, 0x000000], o1: [0xFFFFFF, 0x63A5FF, 0x0000FF, 0x000000] },
+  { id: 'night', name: 'Notte', bg: [0x2B2D42, 0x6B6F9C, 0xA9B4F0, 0xF2F4FF] }
+];
+const BODIES = {
+  black: { name: 'Nero', body: '#0b0b0d', ink: '#e8e8ee', pill: 'rgba(255,255,255,.1)', bezel: '#000000', bw: 0, dark: true },
+  light: { name: 'Grigio chiaro', body: '#cfd0d3', ink: '#1d1d21', pill: 'rgba(0,0,0,.09)', bezel: '#27282c', bw: 10, dark: false },
+  anthracite: { name: 'Antracite', body: '#36373b', ink: '#ececf0', pill: 'rgba(255,255,255,.1)', bezel: '#18181b', bw: 10, dark: true }
+};
+const BTNS = { white: { btn: '#f3f3f5', ink: '#1c1c20', press: '#c9c9d0' }, black: { btn: '#111113', ink: '#f3f3f5', press: '#3b3b42' } };
+const BTN_NAMES = [['UP', 'Su'], ['DOWN', 'Giù'], ['LEFT', 'Sinistra'], ['RIGHT', 'Destra'], ['A', 'A'], ['B', 'B'], ['START', 'Start'], ['SELECT', 'Select'], ['L', 'L (GBA)'], ['R', 'R (GBA)'], ['FF', 'Avanti veloce'], ['MENU', 'Menu']];
+const DEFAULT_KEYS = { UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', A: 'KeyX', B: 'KeyZ', START: 'Enter', SELECT: 'ShiftRight', L: 'KeyA', R: 'KeyS', FF: 'Space', MENU: 'Escape' };
+
+// ---------- Impostazioni ----------
+const settings = (function () {
+  const def = { palette: 'dmg', filter: 'pixel', volume: 0.8, fps: false, haptics: true, opacity: 0.9, ffSpeed: 3, touch: 'auto', body: 'black', btnColor: 'auto', hideOnPad: true, keys: Object.assign({}, DEFAULT_KEYS) };
+  try {
+    const s = JSON.parse(localStorage.getItem('gamephone.settings') || '{}');
+    const out = Object.assign({}, def, s); out.keys = Object.assign({}, DEFAULT_KEYS, s.keys || {}); return out;
+  } catch (e) { return def; }
+})();
+function saveSettings() { try { localStorage.setItem('gamephone.settings', JSON.stringify(settings)); } catch (e) {} }
+
+// ---------- Archivio (IndexedDB con ripiego in memoria) ----------
+const Store = (function () {
+  const STORES = ['games', 'romdata', 'saves', 'states'];
+  let db = null; const mem = {}; STORES.forEach(s => mem[s] = new Map());
+  function getAll(os, range) {
+    if (os.getAll) return req(range ? os.getAll(range) : os.getAll());
+    return new Promise((res, rej) => {
+      const out = []; const c = range ? os.openCursor(range) : os.openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { out.push(cur.value); cur.continue(); } else res(out); };
+      c.onerror = () => rej(c.error);
+    });
+  }
+  function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  const api = {
+    persistent: false,
+    open() {
+      return new Promise(res => {
+        try {
+          const r = indexedDB.open('gamephone', 1);
+          r.onupgradeneeded = () => { const d = r.result; STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+          r.onsuccess = () => { db = r.result; api.persistent = true; res(); };
+          r.onerror = () => res(); r.onblocked = () => res();
+        } catch (e) { res(); }
+      });
+    },
+    async get(s, k) { if (!db) return mem[s].get(k); try { return await req(db.transaction(s).objectStore(s).get(k)); } catch (e) { return mem[s].get(k); } },
+    async put(s, v) { if (!db) { mem[s].set(v.id, v); return; } try { await req(db.transaction(s, 'readwrite').objectStore(s).put(v)); } catch (e) { mem[s].set(v.id, v); } },
+    async del(s, k) { mem[s].delete(k); if (!db) return; try { await req(db.transaction(s, 'readwrite').objectStore(s).delete(k)); } catch (e) {} },
+    async all(s) { if (!db) return Array.from(mem[s].values()); try { return await getAll(db.transaction(s).objectStore(s)); } catch (e) { return Array.from(mem[s].values()); } },
+    async prefix(s, p) {
+      if (!db) return Array.from(mem[s].values()).filter(v => v.id.indexOf(p) === 0);
+      try { return await getAll(db.transaction(s).objectStore(s), IDBKeyRange.bound(p, p + '\uffff')); } catch (e) { return []; }
+    },
+    async clear() { STORES.forEach(s => mem[s].clear()); if (!db) return; for (const s of STORES) { try { await req(db.transaction(s, 'readwrite').objectStore(s).clear()); } catch (e) {} } }
+  };
+  return api;
+})();
+
+// ---------- Utilità ----------
+function hashBytes(u8) {
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ u8.length;
+  for (let i = 0; i < u8.length; i++) { h1 = Math.imul(h1 ^ u8[i], 16777619); if ((i & 7) === 0) h2 = Math.imul(h2 ^ u8[i], 2246822519); }
+  return ((h1 >>> 0).toString(16) + (h2 >>> 0).toString(16)).padStart(16, '0');
+}
+function hueOf(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function ago(t) {
+  if (!t) return 'Mai giocato';
+  const d = (Date.now() - t) / 1000;
+  if (d < 60) return 'Proprio ora'; if (d < 3600) return Math.floor(d / 60) + ' min fa';
+  if (d < 86400) return Math.floor(d / 3600) + ' h fa'; if (d < 86400 * 7) return Math.floor(d / 86400) + ' g fa';
+  return new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+}
+function readFile(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(new Uint8Array(r.result)); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); }); }
+function b64ToBytes(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+let toastT = 0;
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2200); }
+function cleanName(n) { return n.replace(/\.(gba|gbc?|cgb|zip)$/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[].*?[\)\]]/g, '').trim() || n; }
+
+// ---------- ZIP ----------
+async function unzip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('ZIP non valido');
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const out = [];
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    let name = ''; const nb = u8.subarray(p + 46, p + 46 + nlen); try { name = new TextDecoder().decode(nb); } catch (e) { for (let q = 0; q < nb.length; q++) name += String.fromCharCode(nb[q]); }
+    p += 46 + nlen + xlen + clen;
+    if (!/\.(gba|gbc?|cgb)$/i.test(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const comp = u8.subarray(start, start + csize);
+    let data;
+    if (method === 0) data = comp.slice();
+    else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('Questo browser non sa aprire i .zip: estrai il file prima');
+      const ds = new DecompressionStream('deflate-raw');
+      const buf = await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
+      data = new Uint8Array(buf);
+    } else continue;
+    out.push({ name: name.split('/').pop(), data });
+  }
+  return out;
+}
+async function filesToRoms(files) {
+  const roms = [];
+  for (const f of files) {
+    try {
+      const u8 = await readFile(f);
+      if (/\.zip$/i.test(f.name) || (u8[0] === 0x50 && u8[1] === 0x4B)) { (await unzip(u8)).forEach(r => roms.push(r)); }
+      else if (/\.(sav|srm)$/i.test(f.name)) { toast('Per i .sav: apri il gioco nella libreria e usa “Importa salvataggio”'); }
+      else roms.push({ name: f.name, data: u8 });
+    } catch (e) { toast(e.message || 'File non leggibile'); }
+  }
+  return roms.filter(r => {
+    if (r.data.length < 0x150) { toast(r.name + ': non sembra una ROM Game Boy'); return false; }
+    return true;
+  });
+}
+function isGbaRom(r) { return /\.gba$/i.test(r.name || '') || (r.data.length >= 0xC0 && r.data[0xB2] === 0x96 && !(r.data.length >= 0x150 && r.data[0x104] === 0xCE && r.data[0x105] === 0xED)); }
+function romMeta(r) {
+  if (isGbaRom(r)) {
+    let t = ''; for (let a = 0xA0; a < 0xAC; a++) { const c = r.data[a]; if (!c) break; if (c >= 32 && c < 127) t += String.fromCharCode(c); }
+    return { id: hashBytes(r.data), name: cleanName(r.name), title: t.trim(), system: 'GBA', cgbOnly: false, size: r.data.length, battery: true, added: Date.now(), lastPlayed: 0, thumb: null };
+  }
+  const cart = new window.NovaGB.Cartridge(r.data);
+  const cgbFlag = r.data[0x143];
+  return {
+    id: hashBytes(r.data), name: cleanName(r.name), title: cart.title, system: (cgbFlag & 0x80) ? 'GBC' : 'GB',
+    cgbOnly: cgbFlag === 0xC0, size: r.data.length, battery: cart.battery, added: Date.now(), lastPlayed: 0, thumb: null
+  };
+}
+
+// ---------- Libreria ----------
+let builtin = null;
+async function addRoms(roms) {
+  let added = 0, last = null;
+  for (const r of roms) {
+    const m = romMeta(r);
+    const ex = await Store.get('games', m.id);
+    if (ex) { last = ex; continue; }
+    await Store.put('romdata', { id: m.id, data: r.data });
+    await Store.put('games', m); added++; last = m;
+  }
+  await renderLibrary();
+  if (added) toast(added === 1 ? 'Aggiunto: ' + last.name : added + ' giochi aggiunti');
+  else if (last) toast('Già nella libreria');
+  if (!Store.persistent && added) toast('Archivio non disponibile: i giochi spariranno ricaricando la pagina', 3500);
+}
+function cardHTML(g) {
+  const h = hueOf(g.name);
+  const art = g.thumb ? '<img src="' + g.thumb + '" alt="">'
+    : '<div class="art" style="background:linear-gradient(145deg,hsl(' + h + ',70%,58%),hsl(' + ((h + 50) % 360) + ',65%,32%))"><b>' + esc(g.name) + '</b></div>';
+  return '<button class="card" data-id="' + g.id + '"><div class="cover">' + art + '<span class="badge">' + g.system + '</span></div>' +
+    '<div class="name">' + esc(g.name) + '</div><div class="meta">' + (g.builtin ? 'Homebrew' : ago(g.lastPlayed)) + '</div></button>';
+}
+async function renderLibrary() {
+  const games = (await Store.all('games')).filter(g => !g.hidden).sort((a, b) => (b.lastPlayed || b.added) - (a.lastPlayed || a.added));
+  const el = $('#lib-games');
+  if (!games.length) {
+    el.innerHTML = '<div class="empty"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="6" rx="1"/><path d="M9 15v3M7.5 16.5h3"/><circle cx="15.5" cy="16" r="1"/></svg>' +
+      '<div class="big">La tua libreria è vuota</div>Aggiungi le tue ROM .gb, .gbc, .gba o .zip, oppure trascinale qui.<br><button class="ibtn primary" id="empty-add">Aggiungi giochi</button></div>';
+    $('#empty-add').onclick = () => $('#file-add').click();
+  } else {
+    el.innerHTML = '<div class="section-title" style="margin-top:0">I tuoi giochi · ' + games.length + '</div><div class="grid">' + games.map(cardHTML).join('') + '</div>';
+  }
+  $$('.card', el).forEach(c => c.onclick = () => openGameSheet(games.find(g => g.id === c.dataset.id)));
+  if (!builtin) {
+    const data = b64ToBytes(DEMO_B64);
+    builtin = Object.assign(romMeta({ name: 'Gamephone Demo', data }), { builtin: true, data });
+  }
+  const bt = await Store.get('games', 'builtin:' + builtin.id);
+  if (bt && bt.thumb) builtin.thumb = bt.thumb;
+  $('#lib-builtin').innerHTML = cardHTML(builtin);
+  $('#lib-builtin .card').onclick = () => openGameSheet(builtin);
+}
+
+// ---------- Sheet ----------
+let sheetClose = null;
+function openSheet(html, onClose) {
+  const bd = $('#backdrop'), sh = $('#sheet');
+  sh.innerHTML = '<div class="grab"></div>' + html; sh.scrollTop = 0;
+  bd.classList.remove('hidden');
+  requestAnimationFrame(() => requestAnimationFrame(() => bd.classList.add('show')));
+  sheetClose = onClose || null;
+  return sh;
+}
+function closeSheet(silent) {
+  const bd = $('#backdrop');
+  if (bd.classList.contains('hidden')) return;
+  bd.classList.remove('show');
+  setTimeout(() => { if (!bd.classList.contains('show')) bd.classList.add('hidden'); }, 230);
+  if (!running) { $('#tab-set').classList.remove('on'); $('#tab-lib').classList.add('on'); }
+  const cb = sheetClose; sheetClose = null;
+  if (cb && !silent) cb();
+}
+function sheetOpen() { return !$('#backdrop').classList.contains('hidden') && $('#backdrop').classList.contains('show'); }
+$('#backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') closeSheet(); });
+function confirmSheet(title, text, okLabel, onOk, back) {
+  const sh = openSheet('<h2>' + esc(title) + '</h2><div class="sub">' + esc(text) + '</div><div class="row"><button class="big-btn" id="cf-no">Annulla</button><button class="big-btn" style="background:var(--danger);color:#fff" id="cf-ok">' + esc(okLabel) + '</button></div>', back);
+  $('#cf-no', sh).onclick = () => closeSheet();
+  $('#cf-ok', sh).onclick = () => { sheetClose = null; closeSheet(true); onOk(); };
+}
+
+const IC = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+  resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
+  pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>'
+};
+
+async function getRomData(g) {
+  if (g.builtin) return g.data;
+  if (g.temp) return g.data;
+  const r = await Store.get('romdata', g.id); return r && r.data;
+}
+async function slotsHTML(gameId, mode) {
+  const states = await Store.prefix('states', gameId + ':');
+  const by = {}; states.forEach(s => by[s.slot] = s);
+  const slots = mode === 'load' ? ['auto', 1, 2, 3] : [1, 2, 3, 4];
+  return '<div class="slots">' + slots.map(n => {
+    const s = by[n];
+    const label = n === 'auto' ? 'Auto' : 'Slot ' + n;
+    return '<button class="slot" data-slot="' + n + '"' + (mode === 'load' && !s ? ' disabled style="opacity:.45"' : '') + '><div class="th">' +
+      (s && s.thumb ? '<img src="' + s.thumb + '" alt="">' : '<span>' + (mode === 'save' ? '+' : '–') + '</span>') + '</div><b>' + label + '</b>' + (s ? ago(s.time) : 'Vuoto') + '</button>';
+  }).join('') + '</div>';
+}
+
+async function openGameSheet(g) {
+  const save = await Store.get('saves', g.id);
+  const states = await Store.prefix('states', g.id + ':');
+  const auto = states.find(s => s.slot === 'auto');
+  const sizeKB = Math.round(g.size / 1024);
+  if (g.system === 'GBA') loadGbaCore().catch(function () {});
+  let html = '<h2>' + esc(g.name) + '</h2><div class="sub">' + (g.system === 'GBA' ? 'Game Boy Advance' : g.system === 'GBC' ? (g.cgbOnly ? 'Game Boy Color' : 'Game Boy Color · compatibile GB') : 'Game Boy') + ' · ' + (sizeKB >= 1024 ? (sizeKB / 1024).toFixed(1) + ' MB' : sizeKB + ' KB') + (g.title && g.title !== g.name ? ' · ' + esc(g.title) : '') + '</div>';
+  html += '<div class="row"><button class="big-btn primary" id="gs-play">' + IC.play + 'Gioca</button>' + (auto ? '<button class="big-btn" id="gs-resume">' + IC.resume + 'Riprendi</button>' : '') + '</div>';
+  if (states.length) html += '<h3>Stati salvati</h3>' + await slotsHTML(g.id, 'load');
+  html += '<h3>Salvataggio di gioco</h3><div class="list">' +
+    '<div class="li"><div class="grow">' + (save ? 'Salvataggio presente<small>Aggiornato ' + ago(save.updated) + '</small>' : (g.battery ? 'Nessun salvataggio ancora<small>Si crea quando salvi dentro al gioco</small>' : 'Il gioco non usa la batteria<small>Usa gli stati salvati dal menu</small>')) + '</div></div>' +
+    '<button class="li" id="gs-imp">' + IC.up + '<div class="grow">Importa salvataggio (.sav)</div></button>' +
+    (save ? '<button class="li danger" id="gs-delsave">' + IC.trash + '<div class="grow">Elimina salvataggio</div></button>' : '') + '</div>';
+  if (!g.builtin && !g.temp) {
+    html += '<h3>Gioco</h3><div class="list"><button class="li" id="gs-ren">' + IC.edit + '<div class="grow">Rinomina</div></button>' +
+      '<button class="li danger" id="gs-del">' + IC.trash + '<div class="grow">Rimuovi dalla libreria</div></button></div>';
+  }
+  const sh = openSheet(html);
+  $('#gs-play', sh).onclick = () => { closeSheet(true); startGame(g, null); };
+  if (auto) $('#gs-resume', sh).onclick = () => { closeSheet(true); startGame(g, auto); };
+  $$('.slot', sh).forEach(b => b.onclick = () => { const s = states.find(x => String(x.slot) === b.dataset.slot); if (s) { closeSheet(true); startGame(g, s); } });
+  $('#gs-imp', sh).onclick = () => { pendingSavFor = g; $('#file-sav').value = ''; $('#file-sav').click(); };
+  if (save) $('#gs-delsave', sh).onclick = () => confirmSheet('Eliminare il salvataggio?', 'I progressi salvati dentro al gioco andranno persi. Gli stati salvati restano.', 'Elimina', async () => { await Store.del('saves', g.id); toast('Salvataggio eliminato'); openGameSheet(g); }, () => openGameSheet(g));
+  if ($('#gs-ren', sh)) $('#gs-ren', sh).onclick = () => {
+    const s2 = openSheet('<h2>Rinomina</h2><div class="sub">&nbsp;</div><input class="tin" id="rn" value="' + esc(g.name) + '" maxlength="60"><div class="row" style="margin-top:14px"><button class="big-btn" id="rn-no">Annulla</button><button class="big-btn primary" id="rn-ok">Salva</button></div>', () => openGameSheet(g));
+    const inp = $('#rn', s2); setTimeout(() => inp.focus(), 250);
+    const ok = async () => { g.name = inp.value.trim() || g.name; await Store.put('games', g); sheetClose = null; closeSheet(true); renderLibrary(); openGameSheet(g); };
+    $('#rn-ok', s2).onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    $('#rn-no', s2).onclick = () => closeSheet();
+  };
+  if ($('#gs-del', sh)) $('#gs-del', sh).onclick = () => confirmSheet('Rimuovere ' + g.name + '?', 'Verranno eliminati la ROM, il salvataggio e gli stati salvati di questo gioco.', 'Rimuovi', async () => {
+    await Store.del('games', g.id); await Store.del('romdata', g.id); await Store.del('saves', g.id);
+    for (const s of await Store.prefix('states', g.id + ':')) await Store.del('states', s.id);
+    renderLibrary(); toast('Gioco rimosso');
+  }, () => openGameSheet(g));
+}
+let pendingSavFor = null;
+$('#file-sav').onchange = async e => {
+  const f = e.target.files[0]; const g = pendingSavFor; if (!f || !g) return;
+  const u8 = await readFile(f);
+  const prev = await Store.get('saves', g.id);
+  await Store.put('saves', { id: g.id, ram: u8, rtc: prev ? prev.rtc : null, updated: Date.now() });
+  toast('Salvataggio importato');
+  if (current && current.id === g.id && gb) { if (gb.isGBA) gb.importSave(u8); else gb.cart.importSave({ ram: u8 }); }
+  else openGameSheet(g);
+};
+
+// ---------- Impostazioni ----------
+let waitKey = null;
+function openSettings(fromGame) {
+  const palHTML = PALETTES.map(p => '<button class="pal' + (settings.palette === p.id ? ' on' : '') + '" data-p="' + p.id + '"><div class="sw">' +
+    p.bg.map(c => '<i style="background:#' + c.toString(16).padStart(6, '0') + '"></i>').join('') + '</div>' + p.name + '</button>').join('');
+  const seg = (name, opts, cur) => '<div class="seg" data-seg="' + name + '">' + opts.map(o => '<button data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>').join('') + '</div>';
+  const tog = (name, label, sub) => '<button class="li" data-tog="' + name + '"><div class="grow">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="toggle' + (settings[name] ? ' on' : '') + '"></span></button>';
+  let html = '<h2>Impostazioni</h2><div class="sub">Valgono per tutti i giochi</div>' +
+    '<h3>Palette Game Boy classico</h3><div class="pals">' + palHTML + '</div><div class="note">I giochi Game Boy Color usano sempre i loro colori originali.</div>' +
+    '<h3>Colore del corpo</h3>' + seg('body', Object.keys(BODIES).map(k => [k, '<span class="swatch" style="background:' + BODIES[k].body + '"></span>' + BODIES[k].name]), settings.body) +
+    '<h3>Frecce e pulsanti</h3>' + seg('btnColor', [['auto', 'Automatico'], ['white', '<span class="swatch" style="background:#f3f3f5"></span>Bianchi'], ['black', '<span class="swatch" style="background:#111113"></span>Neri']], settings.btnColor) +
+    '<h3>Schermo</h3>' + seg('filter', [['pixel', 'Pixel nitidi'], ['lcd', 'Griglia LCD'], ['smooth', 'Morbido']], settings.filter) +
+    '<h3>Audio</h3><div class="list"><div class="li"><div class="grow">Volume</div><div style="flex:1.3"><input type="range" id="st-vol" min="0" max="1" step="0.05" value="' + settings.volume + '"></div></div></div>' +
+    '<h3>Controlli touch</h3>' + seg('touch', [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']], settings.touch) +
+    '<div class="list" style="margin-top:10px"><div class="li"><div class="grow">Opacità</div><div style="flex:1.3"><input type="range" id="st-op" min="0.2" max="1" step="0.05" value="' + settings.opacity + '"></div></div>' +
+    tog('haptics', 'Vibrazione alla pressione', 'Su Android; iPhone non la supporta dal browser') + tog('hideOnPad', 'Nascondi con un controller', 'Frecce e tasti spariscono quando colleghi un controller Bluetooth') + '</div>' +
+    '<h3>Avanti veloce</h3>' + seg('ffSpeed', [[2, '×2'], [3, '×3'], [4, '×4'], [8, '×8']], settings.ffSpeed) +
+    '<h3>Altro</h3><div class="list">' + tog('fps', 'Mostra FPS') + '</div>' +
+    '<h3>Tastiera</h3><div class="list">' + BTN_NAMES.map(b => '<button class="li" data-key="' + b[0] + '"><div class="grow">' + b[1] + '</div><span class="kbd">' + esc(keyLabel(settings.keys[b[0]])) + '</span></button>').join('') + '</div>' +
+    '<button class="li" id="st-kreset" style="padding-left:2px;color:var(--accent);min-height:40px">Ripristina tasti predefiniti</button>' +
+    '<div class="note">Controller: collegalo e premi un tasto. Croce/levetta = frecce, tasto destro = A, tasto in basso = B, Start/Select, dorsali = L/R (GBA), grilletto destro = avanti veloce.</div>' +
+    (fromGame ? '' : '<h3>Dati</h3><div class="list"><button class="li danger" id="st-wipe">' + IC.trash + '<div class="grow">Cancella tutti i dati<small>ROM, salvataggi e stati</small></div></button></div>');
+  const sh = openSheet(html, () => { waitKey = null; if (fromGame) openPauseMenu(); });
+  $$('.pal', sh).forEach(b => b.onclick = () => { settings.palette = b.dataset.p; saveSettings(); $$('.pal', sh).forEach(x => x.classList.toggle('on', x === b)); applyPalette(); });
+  $$('[data-seg]', sh).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
+    const k = s.dataset.seg; settings[k] = k === 'ffSpeed' ? +b.dataset.v : b.dataset.v; saveSettings();
+    $$('button', s).forEach(x => x.classList.toggle('on', x === b)); applyVisual();
+  }));
+  $$('[data-tog]', sh).forEach(b => b.onclick = () => { const k = b.dataset.tog; settings[k] = !settings[k]; saveSettings(); $('.toggle', b).classList.toggle('on', settings[k]); applyVisual(); });
+  $('#st-vol', sh).oninput = e => { settings.volume = +e.target.value; saveSettings(); };
+  $('#st-op', sh).oninput = e => { settings.opacity = +e.target.value; saveSettings(); applyVisual(); };
+  $$('[data-key]', sh).forEach(b => b.onclick = () => {
+    $$('.kbd', sh).forEach(k => k.classList.remove('wait'));
+    const k = $('.kbd', b); k.textContent = 'Premi…'; k.classList.add('wait');
+    waitKey = { btn: b.dataset.key, el: k };
+  });
+  $('#st-kreset', sh).onclick = () => { settings.keys = Object.assign({}, DEFAULT_KEYS); saveSettings(); $$('[data-key]', sh).forEach(b => $('.kbd', b).textContent = keyLabel(settings.keys[b.dataset.key])); toast('Tasti ripristinati'); };
+  if ($('#st-wipe', sh)) $('#st-wipe', sh).onclick = () => confirmSheet('Cancellare tutto?', 'Verranno eliminati tutte le ROM, i salvataggi e gli stati salvati in questo browser. Non si può annullare.', 'Cancella tutto', async () => { await Store.clear(); renderLibrary(); toast('Dati cancellati'); }, () => openSettings());
+}
+function keyLabel(c) {
+  if (!c) return '—';
+  const m = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Spazio', Enter: 'Invio', ShiftRight: 'Shift dx', ShiftLeft: 'Shift sx', Escape: 'Esc', Backspace: '⌫', ControlLeft: 'Ctrl sx', ControlRight: 'Ctrl dx', Tab: 'Tab' };
+  return m[c] || c.replace(/^Key/, '').replace(/^Digit/, '');
+}
+
+// ---------- Player ----------
+let gb = null, current = null, running = false, paused = false, ffOn = false, ffHold = false, rafId = 0, acc = 0, last = 0;
+let touchMask = 0, keyMask = 0, padMask = 0, imgData = null;
+const canvas = $('#screen'), ctx = canvas.getContext('2d');
+let fpsCount = 0, fpsT = 0, lastSaveCheck = 0;
+
+function applyPalette() {
+  const p = PALETTES.find(x => x.id === settings.palette) || PALETTES[0];
+  if (gb && !gb.isGBA) { gb.ppu.setShades(p.bg, p.o0, p.o1); }
+}
+let padConnected = false, touchOverride = null;
+function touchVisible() { if (touchOverride !== null) return touchOverride; if (settings.hideOnPad && padConnected) return false; return settings.touch === 'on' || (settings.touch === 'auto' && (('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches)); }
+function applyVisual() {
+  const box = $('#screen-box');
+  const bd = BODIES[settings.body] || BODIES.black;
+  const bk = settings.btnColor === 'auto' ? (bd.dark ? 'white' : 'black') : settings.btnColor;
+  const bt = BTNS[bk] || BTNS.white;
+  const pv = $('#player').style;
+  pv.setProperty('--body', bd.body); pv.setProperty('--ink', bd.ink); pv.setProperty('--pill', bd.pill);
+  pv.setProperty('--bezel', bd.bezel); pv.setProperty('--bezel-w', bd.bw + 'px');
+  pv.setProperty('--btn', bt.btn); pv.setProperty('--btn-ink', bt.ink); pv.setProperty('--btn-press', bt.press);
+  pv.setProperty('--btn-edge', (bk === 'black' && bd.dark) ? 'rgba(255,255,255,.16)' : (bk === 'white' && !bd.dark ? 'rgba(0,0,0,.12)' : 'transparent'));
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', running ? bd.body : '#0b0b10');
+  box.classList.toggle('lcd', settings.filter === 'lcd'); box.classList.toggle('smooth', settings.filter === 'smooth');
+  $('#fps').classList.toggle('hidden', !settings.fps);
+  $('#controls').style.setProperty('--cop', settings.opacity);
+  $('#ff-lbl').textContent = ffOn ? '×' + settings.ffSpeed : '×1';
+  layout();
+}
+
+let SW = 160, SH = 144, gbaInst = null, gbaLoading = null;
+function loadGbaCore() {
+  if (window.GAMEPHONE_GBA_READY) return Promise.resolve();
+  if (gbaLoading) return gbaLoading;
+  gbaLoading = new Promise((res, rej) => {
+    window.onGamephoneGba = res;
+    const sc = document.createElement('script'); sc.src = 'gba-core.js';
+    sc.onerror = () => { gbaLoading = null; rej(new Error('Core GBA non caricato')); };
+    document.head.appendChild(sc);
+  });
+  return gbaLoading;
+}
+function gbaCore() {
+  if (!gbaInst) {
+    gbaInst = new window.GameBoyAdvance();
+    gbaInst.logLevel = gbaInst.LOG_ERROR;
+    gbaInst.setLogger(function () {});
+    gbaInst.setBios(window.GAMEPHONE_GBA_BIOS);
+  }
+  return gbaInst;
+}
+function GBAMachine(core, data) {
+  this.isGBA = true; this.core = core; this.data = data; this.dirty = false;
+  const self = this; core.onSaveWrite = function () { self.dirty = true; };
+  this.load();
+}
+GBAMachine.prototype.load = function () {
+  const d = this.data;
+  if (!this.core.setRom(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength))) throw new Error('ROM GBA non valida');
+  const sv = this.core.mmu.save; // memoria di salvataggio vuota = 0xFF come sulle cartucce vere
+  if (sv && sv.buffer) { try { new Uint8Array(sv.buffer).fill(0xFF); } catch (e) {} }
+};
+GBAMachine.prototype.setKeys = function (m) {
+  let g = 0;
+  if (m & K.A) g |= 1; if (m & K.B) g |= 2; if (m & K.SELECT) g |= 4; if (m & K.START) g |= 8;
+  if (m & K.RIGHT) g |= 16; if (m & K.LEFT) g |= 32; if (m & K.UP) g |= 64; if (m & K.DOWN) g |= 128;
+  if (m & K.R) g |= 256; if (m & K.L) g |= 512;
+  this.core.keypad.currentDown = (~g) & 0x3FF;
+};
+GBAMachine.prototype.runFrame = function () { this.core.audio.masterVolume = settings.volume; this.core.advanceFrame(); };
+GBAMachine.prototype.exportSave = function () { const s = this.core.mmu.save; return (s && s.buffer) ? new Uint8Array(s.buffer.slice(0)) : null; };
+GBAMachine.prototype.importSave = function (u8) { if (!u8 || !this.core.mmu.save) return; try { this.core.setSavedata(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength)); } catch (e) {} };
+GBAMachine.prototype.reset = function () { this.load(); this.setAudio(true); };
+GBAMachine.prototype.setAudio = function (on) { try { this.core.audio.pause(!on); } catch (e) {} };
+
+async function startGame(g, state) {
+  ensureAudio();
+  const isGBA = g.system === 'GBA';
+  if (isGBA && window.GAMEPHONE_GBA_READY) gbaCore();
+  const data = await getRomData(g);
+  if (!data) { toast('ROM non trovata'); return; }
+  const save = await Store.get('saves', g.id);
+  if (isGBA) {
+    try { await loadGbaCore(); } catch (e) { toast('Non riesco a caricare l’emulatore GBA'); return; }
+    SW = 240; SH = 160; canvas.width = 240; canvas.height = 160;
+    const core = gbaCore();
+    core.setCanvasDirect(canvas);
+    try { gb = new GBAMachine(core, data); } catch (e) { toast('ROM GBA non supportata'); gb = null; return; }
+    if (save && save.ram) gb.importSave(save.ram);
+    imgData = null;
+    try { if (core.audio.context && core.audio.context.state !== 'running') core.audio.context.resume(); } catch (e) {}
+    gb.setAudio(true);
+  } else {
+    SW = 160; SH = 144; canvas.width = 160; canvas.height = 144;
+    gb = new GameBoy();
+    try { gb.load(data); } catch (e) { toast('ROM non supportata'); gb = null; return; }
+    if (gb.cart.unsupported) toast('Tipo di cartuccia non riconosciuto: potrebbe non funzionare', 3000);
+    current = g;
+    applyPalette();
+    if (save) gb.cart.importSave(save);
+    if (state) { try { gb.loadState(state.state); } catch (e) { toast('Stato non caricabile, avvio normale'); gb.load(data); if (save) gb.cart.importSave(save); applyPalette(); } }
+    if (audio) gb.apu.setSampleRate(audio.ctx.sampleRate);
+    imgData = ctx.createImageData(160, 144);
+  }
+  current = g;
+  $('#player').classList.toggle('gba', isGBA);
+  document.body.classList.add('playing');
+  $('#library').classList.add('hidden'); $('#player').classList.remove('hidden');
+  ffOn = false; running = true; setPaused(false); acc = 0; last = performance.now(); $('#btn-ff').classList.remove('on');
+  touchMask = keyMask = padMask = 0;
+  applyVisual(); draw();
+  cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
+  if (!g.builtin && !g.temp) { g.lastPlayed = Date.now(); Store.put('games', g); }
+}
+function draw() { if (imgData && gb && !gb.isGBA) { imgData.data.set(gb.ppu.fb8); ctx.putImageData(imgData, 0, 0); } }
+function loop(t) {
+  if (!running) return;
+  rafId = requestAnimationFrame(loop);
+  let dt = t - last; last = t;
+  if (dt > 250 || dt < 0) dt = FRAME_MS;
+  pollPad();
+  if (paused) return;
+  const m = sanitize(touchMask | keyMask | padMask);
+  gb.setKeys(gb.isGBA ? m : (m & 0xFF));
+  const mult = (ffOn || ffHold) ? settings.ffSpeed : 1;
+  acc += dt * mult;
+  let n = 0;
+  const t0 = performance.now();
+  try {
+    while (acc >= FRAME_MS && n < 12) {
+      gb.runFrame(); acc -= FRAME_MS; n++;
+      if (performance.now() - t0 > 24) { acc = 0; break; } // dispositivo lento: rallenta invece di bloccarsi
+    }
+  } catch (e) {
+    setPaused(true); toast('Il gioco si è bloccato: errore di emulazione', 3500);
+    try { console.error(e); } catch (x) {}
+    return;
+  }
+  if (n >= 12) acc = 0;
+  if (n) { draw(); fpsCount += n; }
+  if (t - fpsT >= 1000) { if (settings.fps) $('#fps').textContent = fpsCount + ' fps'; fpsCount = 0; fpsT = t; }
+  if (t - lastSaveCheck > 3000) { lastSaveCheck = t; persistBattery(); }
+}
+function sanitize(m) {
+  if ((m & 3) === 3) m &= ~3;
+  if ((m & 12) === 12) m &= ~12;
+  return m;
+}
+async function persistBattery(force) {
+  if (!gb || !current) return;
+  if (gb.isGBA) {
+    if (!gb.dirty && !force) return;
+    const ram = gb.exportSave(); if (!ram) return;
+    if (!gb.dirty && force) { const prev = await Store.get('saves', current.id); if (!prev) return; }
+    gb.dirty = false;
+    await Store.put('saves', { id: current.id, ram: ram, rtc: null, updated: Date.now() });
+    return;
+  }
+  if (!gb.cart.ram.length) return;
+  if (!gb.cart.dirty && !force) return;
+  if (!gb.cart.battery) { gb.cart.dirty = false; return; }
+  gb.cart.dirty = false;
+  const s = gb.cart.exportSave();
+  await Store.put('saves', { id: current.id, ram: s.ram, rtc: s.rtc, updated: Date.now() });
+}
+function thumb() { try { return canvas.toDataURL('image/png'); } catch (e) { return null; } }
+async function saveSlot(slot) {
+  if (!gb || gb.isGBA) return;
+  const st = { id: current.id + ':' + slot, gameId: current.id, slot: slot, state: gb.saveState(), thumb: thumb(), time: Date.now() };
+  await Store.put('states', st);
+}
+async function exitGame() {
+  if (!gb) return;
+  running = false; cancelAnimationFrame(rafId);
+  await persistBattery(true);
+  if (gb.isGBA) gb.setAudio(false); else await saveSlot('auto');
+  const th = thumb();
+  if (current.builtin) {
+    await Store.put('games', { id: 'builtin:' + current.id, thumb: th, hidden: true });
+  } else if (!current.temp) {
+    current.thumb = th; current.lastPlayed = Date.now(); await Store.put('games', current);
+  }
+  gb = null; current = null; imgData = null;
+  $('#player').classList.add('hidden'); $('#library').classList.remove('hidden');
+  document.body.classList.remove('playing');
+  applyVisual();
+  renderLibrary();
+}
+
+function setPaused(p) {
+  paused = p; $('#pause-ind').classList.toggle('hidden', !p);
+  if (gb && gb.isGBA) gb.setAudio(!p);
+  if (audio && audio.ctx.state === 'running' && p) { /* il callback produce silenzio */ }
+}
+async function openPauseMenu() {
+  if (!gb) return;
+  setPaused(true);
+  const muted = settings.volume === 0;
+  const html = '<h2>' + esc(current.name) + '</h2><div class="sub">In pausa</div>' +
+    '<div class="row"><button class="big-btn primary" id="pm-resume">' + IC.play + 'Riprendi</button></div>' +
+    (gb.isGBA ? '<div class="note" style="margin-top:14px">Nei giochi GBA usa il salvataggio dentro al gioco: viene registrato da solo. Gli stati salvati per ora sono solo per GB e GBC.</div>' : '<h3>Salva stato</h3>' + await slotsHTML(current.id, 'save') +
+    '<h3>Carica stato</h3>' + await slotsHTML(current.id, 'load')) +
+    '<h3>Opzioni</h3><div class="list">' +
+    '<button class="li" id="pm-mute">' + (muted ? IC.mute : IC.sound) + '<div class="grow">' + (muted ? 'Audio disattivato' : 'Audio attivo') + '</div><span class="toggle' + (muted ? '' : ' on') + '"></span></button>' +
+    '<button class="li" id="pm-touch">' + IC.pad + '<div class="grow">Frecce e tasti a schermo' + (padConnected ? '<small>Controller collegato</small>' : '') + '</div><span class="toggle' + (touchVisible() ? ' on' : '') + '"></span></button>' +
+    '<button class="li" id="pm-sav">' + IC.up + '<div class="grow">Importa salvataggio (.sav)</div></button>' +
+    '<button class="li" id="pm-set">' + IC.gear + '<div class="grow">Impostazioni</div></button>' +
+    '<button class="li" id="pm-reset">' + IC.resume + '<div class="grow">Ricomincia il gioco</div></button>' +
+    '<button class="li danger" id="pm-exit">' + IC.exit + '<div class="grow">Esci alla libreria<small>' + (gb.isGBA ? 'Il salvataggio del gioco viene conservato' : 'Lo stato attuale viene salvato in “Auto”') + '</small></div></button></div>';
+  const sh = openSheet(html, () => setPaused(false));
+  $('#pm-resume', sh).onclick = () => closeSheet();
+  const slotsEls = $$('.slots', sh);
+  if (slotsEls.length === 2) {
+  $$('.slot', slotsEls[0]).forEach(b => b.onclick = async () => { await saveSlot(+b.dataset.slot); toast('Stato salvato nello slot ' + b.dataset.slot); closeSheet(); });
+  $$('.slot', slotsEls[1]).forEach(b => b.onclick = async () => {
+    const slot = b.dataset.slot === 'auto' ? 'auto' : +b.dataset.slot;
+    const s = await Store.get('states', current.id + ':' + slot); if (!s) return;
+    try { gb.loadState(s.state); applyPalette(); draw(); toast('Stato caricato'); } catch (e) { toast('Impossibile caricare lo stato'); }
+    closeSheet();
+  });
+  }
+  $('#pm-mute', sh).onclick = () => { if (settings.volume === 0) settings.volume = settings._lastVol || 0.8; else { settings._lastVol = settings.volume; settings.volume = 0; } saveSettings(); sheetClose = null; closeSheet(true); openPauseMenu(); };
+  $('#pm-touch', sh).onclick = () => { touchOverride = !touchVisible(); layout(); $('.toggle', $('#pm-touch', sh)).classList.toggle('on', touchOverride); };
+  $('#pm-sav', sh).onclick = () => { pendingSavFor = current; $('#file-sav').value = ''; $('#file-sav').click(); };
+  $('#pm-set', sh).onclick = () => { sheetClose = null; closeSheet(true); setTimeout(() => { setPaused(true); openSettings(true); }, 240); };
+  $('#pm-reset', sh).onclick = () => confirmSheet('Ricominciare?', 'Il gioco ripartirà dall’inizio. I progressi non salvati andranno persi.', 'Ricomincia', async () => {
+    await persistBattery(true);
+    const save = await Store.get('saves', current.id);
+    if (gb.isGBA) { gb.reset(); if (save) gb.importSave(save.ram); } else { gb.reset(); if (save) gb.cart.importSave(save); applyPalette(); } setPaused(false);
+  }, () => openPauseMenu());
+  $('#pm-exit', sh).onclick = () => { sheetClose = null; closeSheet(true); exitGame(); };
+}
+$('#btn-menu').onclick = () => openPauseMenu();
+$('#btn-ff').onclick = () => { ffOn = !ffOn; $('#btn-ff').classList.toggle('on', ffOn); applyVisual(); };
+
+// ---------- Audio ----------
+let audio = null;
+function ensureAudio() {
+  try {
+    if (!audio) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const actx = new AC();
+      const node = (actx.createScriptProcessor || actx.createJavaScriptNode).call(actx, 2048, 1, 2);
+      let lL = 0, lR = 0;
+      node.onaudioprocess = e => {
+        const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1), n = L.length;
+        const apu = (gb && running && !paused) ? gb.apu : null;
+        if (!apu) { for (let i = 0; i < n; i++) { lL *= 0.99; lR *= 0.99; L[i] = lL; R[i] = lR; } return; }
+        const vol = settings.volume, bs = apu.bufSize;
+        let avail = apu.available();
+        const maxLat = n * 3;
+        if (avail > maxLat) { apu.rpos = (apu.rpos + avail - maxLat) % bs; avail = maxLat; }
+        for (let i = 0; i < n; i++) {
+          if (avail > 0) { lL = apu.bufL[apu.rpos]; lR = apu.bufR[apu.rpos]; apu.rpos = (apu.rpos + 1) % bs; avail--; }
+          else { lL *= 0.995; lR *= 0.995; }
+          L[i] = lL * vol; R[i] = lR * vol;
+        }
+      };
+      node.connect(actx.destination);
+      audio = { ctx: actx, node };
+    }
+    if (audio.ctx.state !== 'running') audio.ctx.resume();
+  } catch (e) {}
+}
+['touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
+  if (!running) return;
+  try { if (audio && audio.ctx.state !== 'running') audio.ctx.resume(); } catch (e) {}
+  try { if (gbaInst && gbaInst.audio.context && gbaInst.audio.context.state !== 'running') gbaInst.audio.context.resume(); } catch (e) {}
+}, true));
+
+// ---------- Layout ----------
+function layout() {
+  const vh = window.innerHeight, vw = window.innerWidth;
+  document.documentElement.style.setProperty('--vh', vh + 'px');
+  if ($('#player').classList.contains('hidden')) return;
+  const showTouch = touchVisible();
+  const ctr = $('#controls'), area = $('#screen-area'), box = $('#screen-box');
+  ctr.classList.toggle('hidden', !showTouch);
+  const cs = getComputedStyle(document.documentElement);
+  const st = parseFloat(cs.getPropertyValue('--st')) || 0, sb = parseFloat(cs.getPropertyValue('--sb')) || 0;
+  const sl = parseFloat(cs.getPropertyValue('--sl')) || 0, sr = parseFloat(cs.getPropertyValue('--sr')) || 0;
+  const landscape = vw > vh;
+  const bz = 2 * ((BODIES[settings.body] || BODIES.black).bw || 0);
+  let w, h;
+  const small = Math.min(vw, vh);
+  const dps = landscape ? Math.max(110, Math.min(150, small * 0.36)) : Math.max(120, Math.min(170, small * 0.42)), bs = Math.max(54, Math.min(74, small * (landscape ? 0.16 : 0.18)));
+  ctr.style.setProperty('--dps', dps + 'px'); ctr.style.setProperty('--bs', bs + 'px');
+  const el = n => $('[data-c="' + n + '"]', ctr);
+  if (!showTouch || landscape) {
+    // schermo a tutta altezza, controlli ai lati
+    ctr.style.position = 'absolute'; setInset(ctr, '0'); ctr.style.minHeight = '0';
+    area.style.position = 'absolute'; setInset(area, '0'); area.style.padding = (st + (showTouch ? 8 : 56)) + 'px ' + (sr + 8) + 'px ' + (sb + 8) + 'px ' + (sl + 8) + 'px';
+    let availW = vw - sl - sr - 16 - bz, availH = vh - st - sb - (showTouch ? 16 : 70) - bz;
+    if (showTouch) availW = Math.min(availW, vw - 2 * (dps + 28) - sl - sr);
+    let s = Math.min(availW / SW, availH / SH);
+    if (s >= 2) s = Math.floor(s * 2) / 2;
+    w = SW * s; h = SH * s;
+    if (showTouch) {
+      const midY = vh * 0.58;
+      place(el('dpad'), sl + 24, midY - dps / 2);
+      place(el('a'), vw - sr - 24 - bs, midY - bs * 1.05);
+      place(el('b'), vw - sr - 24 - bs * 2.15, midY - bs * 0.05);
+      place(el('select'), sl + 24 + dps / 2 - 76, vh - sb - 44);
+      place(el('start'), vw - sr - 24 - bs * 1.1 - 36 + 76 - 76, vh - sb - 44);
+      el('select').style.left = (sl + 24 + dps / 2 - 36) + 'px';
+      el('start').style.left = (vw - sr - 24 - bs * 1.08 - 36) + 'px';
+      place(el('l'), sl + 24, st + 56); place(el('r'), vw - sr - 24 - 88, st + 56);
+    }
+  } else {
+    ctr.style.position = 'relative'; setInset(ctr, ''); ctr.style.minHeight = '';
+    area.style.position = ''; setInset(area, ''); area.style.padding = (st + 52 + bz / 2) + 'px 10px ' + (10 + bz / 2) + 'px';
+    const availW = vw - 20 - bz;
+    const availH = vh - (st + 62) - (dps + 120 + sb) - bz;
+    let s = Math.min(availW / SW, Math.max(availH, 150) / SH);
+    if (s >= 2) s = Math.floor(s * 4) / 4;
+    w = SW * s; h = SH * s;
+    const ch = vh - (st + 62 + h + bz) - sb;
+    const midY = Math.max(dps / 2 + 10, Math.min(ch * 0.45, ch - dps / 2 - 60));
+    place(el('dpad'), 18 + sl, midY - dps / 2);
+    place(el('a'), vw - 18 - sr - bs, midY - bs * 0.95);
+    place(el('b'), vw - 18 - sr - bs * 2.1, midY - bs * 0.05 + 4);
+    const sy = Math.min(ch - 50, midY + dps / 2 + 22);
+    place(el('select'), vw / 2 - 82, sy); place(el('start'), vw / 2 + 10, sy);
+    const ly = Math.max(6, midY - dps / 2 - 50);
+    place(el('l'), 18 + sl, ly); place(el('r'), vw - 18 - sr - 88, ly);
+  }
+  box.style.width = Math.round(w) + 'px'; box.style.height = Math.round(h) + 'px';
+  const px = w / SW;
+  $('#lcd').style.backgroundSize = px + 'px ' + px + 'px';
+  setTimeout(cacheRects, 0);
+}
+function setInset(e, v) { e.style.top = v; e.style.right = v; e.style.bottom = v; e.style.left = v; }
+function place(e, x, y) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 300));
+
+// ---------- Input touch ----------
+let rects = {};
+function cacheRects() {
+  rects = {};
+  $$('#controls .ctl').forEach(e => { const r = e.getBoundingClientRect(); rects[e.dataset.c] = r; });
+}
+function hit(r, x, y, pad) { return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+function maskFromPoints(pts) {
+  let m = 0;
+  for (const p of pts) {
+    const d = rects.dpad;
+    if (d && hit(d, p.x, p.y, d.width * 0.25)) {
+      const cx = d.left + d.width / 2, cy = d.top + d.height / 2, dx = p.x - cx, dy = p.y - cy;
+      const dz = d.width * 0.12;
+      if (Math.abs(dx) > dz || Math.abs(dy) > dz) {
+        const ax = Math.abs(dx), ay = Math.abs(dy);
+        if (ax > ay * 0.5) m |= dx > 0 ? K.RIGHT : K.LEFT;
+        if (ay > ax * 0.5) m |= dy > 0 ? K.DOWN : K.UP;
+      }
+      continue;
+    }
+    const a = rects.a, b = rects.b;
+    let hitAB = false;
+    if (a && hit(a, p.x, p.y, 14)) { m |= K.A; hitAB = true; }
+    if (b && hit(b, p.x, p.y, 14)) { m |= K.B; hitAB = true; }
+    if (hitAB) continue;
+    if (gb && gb.isGBA) { if (rects.l && rects.l.width && hit(rects.l, p.x, p.y, 10)) m |= K.L; if (rects.r && rects.r.width && hit(rects.r, p.x, p.y, 10)) m |= K.R; }
+    if (rects.start && hit(rects.start, p.x, p.y, 10)) m |= K.START;
+    if (rects.select && hit(rects.select, p.x, p.y, 10)) m |= K.SELECT;
+  }
+  return m;
+}
+function setTouch(m) {
+  if (m === touchMask) return;
+  const newly = m & ~touchMask;
+  if (newly && settings.haptics && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  touchMask = m;
+  const ctr = $('#controls');
+  const d = $('[data-c="dpad"]', ctr);
+  $('.u', d).classList.toggle('on', !!(m & K.UP)); $('.d', d).classList.toggle('on', !!(m & K.DOWN));
+  $('.l', d).classList.toggle('on', !!(m & K.LEFT)); $('.r', d).classList.toggle('on', !!(m & K.RIGHT));
+  $('[data-c="a"]', ctr).classList.toggle('on', !!(m & K.A)); $('[data-c="b"]', ctr).classList.toggle('on', !!(m & K.B));
+  $('[data-c="start"]', ctr).classList.toggle('on', !!(m & K.START)); $('[data-c="l"]', ctr).classList.toggle('on', !!(m & K.L)); $('[data-c="r"]', ctr).classList.toggle('on', !!(m & K.R)); $('[data-c="select"]', ctr).classList.toggle('on', !!(m & K.SELECT));
+}
+function onTouch(e) {
+  if (e.target.closest && e.target.closest('#topbar')) return;
+  e.preventDefault();
+  if (!rects.dpad) cacheRects();
+  const pts = []; for (let i = 0; i < e.touches.length; i++) pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY });
+  setTouch(maskFromPoints(pts));
+}
+const pl = $('#player');
+['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(ev => pl.addEventListener(ev, onTouch, { passive: false }));
+let mouseDown = false;
+pl.addEventListener('mousedown', e => { if (e.target.closest('#topbar')) return; mouseDown = true; cacheRects(); setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
+window.addEventListener('mousemove', e => { if (mouseDown) setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
+window.addEventListener('mouseup', () => { if (mouseDown) { mouseDown = false; setTouch(0); } });
+
+// ---------- Tastiera ----------
+const KEYCODES = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 32: 'Space', 27: 'Escape', 16: 'ShiftRight', 8: 'Backspace', 9: 'Tab' };
+function codeOf(e) { if (e.code) return e.code; const k = e.keyCode; if (KEYCODES[k]) return KEYCODES[k]; if (k >= 65 && k <= 90) return 'Key' + String.fromCharCode(k); if (k >= 48 && k <= 57) return 'Digit' + String.fromCharCode(k); return 'K' + k; }
+function keyBtn(code) { for (const k in settings.keys) if (settings.keys[k] === code) return k; return null; }
+window.addEventListener('keydown', e => {
+  if (waitKey) {
+    e.preventDefault();
+    for (const k in settings.keys) if (settings.keys[k] === codeOf(e)) settings.keys[k] = '';
+    settings.keys[waitKey.btn] = codeOf(e); saveSettings();
+    $$('#sheet [data-key]').forEach(b => $('.kbd', b).textContent = keyLabel(settings.keys[b.dataset.key]));
+    waitKey.el.classList.remove('wait'); waitKey = null; return;
+  }
+  if (!running) return;
+  if (e.target && e.target.tagName === 'INPUT') return;
+  const b = keyBtn(codeOf(e)); if (!b) return;
+  e.preventDefault();
+  if (b === 'MENU') { if (!e.repeat) { if (sheetOpen()) closeSheet(); else openPauseMenu(); } return; }
+  if (sheetOpen()) return;
+  if (b === 'FF') { ffHold = true; return; }
+  keyMask |= K[b];
+});
+window.addEventListener('keyup', e => {
+  const b = keyBtn(codeOf(e)); if (!b) return;
+  if (b === 'FF') { ffHold = false; return; }
+  if (K[b]) keyMask &= ~K[b];
+});
+window.addEventListener('blur', () => { keyMask = 0; ffHold = false; });
+
+// ---------- Controller ----------
+let padPrevMenu = false;
+function pollPad() {
+  if (!navigator.getGamepads) return;
+  let m = 0, menu = false, ff = false;
+  const pads = navigator.getGamepads();
+  let any = false;
+  for (let i = 0; i < pads.length; i++) {
+    const p = pads[i]; if (!p || !p.connected) continue;
+    any = true;
+    const bt = j => p.buttons[j] && p.buttons[j].pressed;
+    if (bt(12)) m |= K.UP; if (bt(13)) m |= K.DOWN; if (bt(14)) m |= K.LEFT; if (bt(15)) m |= K.RIGHT;
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    if (ax < -0.5) m |= K.LEFT; if (ax > 0.5) m |= K.RIGHT; if (ay < -0.5) m |= K.UP; if (ay > 0.5) m |= K.DOWN;
+    if (bt(1)) m |= K.A; if (bt(0)) m |= K.B; if (bt(3)) m |= K.A; if (bt(2)) m |= K.B;
+    if (bt(9)) m |= K.START; if (bt(8)) m |= K.SELECT;
+    if (bt(4)) m |= K.L; if (bt(5)) m |= K.R;
+    if (bt(7)) ff = true;
+    if (bt(16)) menu = true;
+  }
+  padMask = m;
+  if (any !== padConnected) { padConnected = any; layout(); }
+  if (ff !== padFF) { padFF = ff; ffHold = ff; }
+  if (menu && !padPrevMenu) { if (sheetOpen()) closeSheet(); else openPauseMenu(); }
+  padPrevMenu = menu;
+}
+let padFF = false;
+window.addEventListener('gamepadconnected', e => { toast('Controller collegato: ' + (e.gamepad.id || '').split('(')[0].trim().slice(0, 40)); padConnected = true; layout(); });
+window.addEventListener('gamepaddisconnected', () => { setTimeout(() => { const ps = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(p => p && p.connected) : []; padConnected = ps.length > 0; layout(); toast('Controller scollegato'); }, 50); });
+
+// ---------- Ciclo di vita ----------
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) { persistBattery(true); if (!sheetOpen()) openPauseMenu(); }
+});
+window.addEventListener('pagehide', () => { if (running) persistBattery(true); });
+
+// ---------- Import ----------
+$('#btn-add').onclick = () => { $('#file-add').value = ''; $('#file-add').click(); };
+$('#tab-set').onclick = () => { $('#tab-set').classList.add('on'); $('#tab-lib').classList.remove('on'); openSettings(false); };
+$('#tab-lib').onclick = () => { closeSheet(); window.scrollTo(0, 0); };
+$('#file-add').onchange = async e => { const roms = await filesToRoms(Array.from(e.target.files)); if (roms.length) addRoms(roms); };
+let dragN = 0;
+document.addEventListener('dragenter', e => { e.preventDefault(); if (running) return; if (++dragN === 1) { const d = document.createElement('div'); d.className = 'drop-hint'; d.id = 'drop'; d.textContent = 'Rilascia per aggiungere alla libreria'; document.body.appendChild(d); } });
+document.addEventListener('dragleave', e => { if (--dragN <= 0) { dragN = 0; const d = $('#drop'); if (d) d.remove(); } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', async e => {
+  e.preventDefault(); dragN = 0; const d = $('#drop'); if (d) d.remove();
+  if (running) return;
+  const roms = await filesToRoms(Array.from(e.dataTransfer.files || [])); if (roms.length) addRoms(roms);
+});
+
+// ---------- Avvio ----------
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+(async function () {
+  layout();
+  await Store.open();
+  await renderLibrary();
+  // nasconde le voci "builtin:" usate solo per le miniature
+  if (!Store.persistent) toast('Memoria del browser non disponibile: la libreria non verrà conservata', 3500);
+})();
+window.__gamephone = { get gb() { return gb; }, startGame, addRoms };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4085 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gamephone">
+<meta name="application-name" content="Gamephone">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gamephone</title>
+<style>
+:root{
+  --bg:#0b0b10; --panel:#14141c; --panel2:#1c1c27; --line:#2a2a39; --text:#f3f3f8; --muted:#9696ab;
+  --accent:#8f7dff; --accent2:#55d0ff; --danger:#ff5d6c; --r:18px;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+  --vh:100vh;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-appearance:none}
+input{font:inherit}
+.hidden{display:none!important}
+
+/* ---------- Libreria ---------- */
+#library{min-height:100%;padding:calc(var(--st) + 18px) calc(var(--sr) + 20px) calc(var(--sb) + 100px) calc(var(--sl) + 20px);max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:38px;height:38px;border-radius:10px;flex:none;display:block}
+.brand h1{font-size:24px;margin:0;letter-spacing:-.02em}
+.brand small{display:block;white-space:nowrap;color:var(--muted);font-size:12px;margin-top:-2px}
+.ibtn{height:40px;min-width:40px;padding:0 14px;border-radius:12px;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;transition:transform .12s,background .15s}
+.ibtn:active{transform:scale(.95)}
+.ibtn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(143,125,255,.3)}
+.ibtn svg{width:18px;height:18px}
+.ibtn.sq{padding:0;width:40px}
+.ibtn.plus{width:44px;height:44px;border-radius:14px}.ibtn.plus svg{width:22px;height:22px}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:8px calc(var(--sr) + 12px) calc(var(--sb) + 8px) calc(var(--sl) + 12px);background:rgba(16,16,22,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tab{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.tab svg{width:24px;height:24px;margin-bottom:3px}
+.tab.on{color:var(--accent)}
+body.playing #tabbar{display:none}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:26px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{text-align:left;padding:0;display:block;width:100%}
+.cover{position:relative;width:100%;padding-top:90%;border-radius:16px;overflow:hidden;background:var(--panel2);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
+.card:active .cover{transform:scale(.97)}
+.cover>*{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.cover img{object-fit:cover;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated}
+.cover .art{display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+.cover .art b{font-size:19px;line-height:1.05;letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.35);word-break:break-word}
+.cover .art::before{content:"";position:absolute;right:-18%;top:-18%;width:70%;height:70%;border-radius:50%;background:rgba(255,255,255,.14)}
+.badge{position:absolute!important;top:9px!important;left:9px!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);letter-spacing:.04em}
+.card .name{margin-top:9px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{color:var(--muted);font-size:12px;margin-top:1px}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:34px 22px;text-align:center;color:var(--muted)}
+.empty .big{font-size:18px;color:var(--text);font-weight:700;margin:8px 0 6px}
+.empty .ibtn{margin-top:16px}
+.drop-hint{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(11,11,16,.85);display:flex;align-items:center;justify-content:center;z-index:60;font-size:20px;font-weight:700;border:3px dashed var(--accent);border-radius:24px;margin:12px}
+.foot{margin-top:34px;color:var(--muted);font-size:12px;text-align:center;line-height:1.6}
+
+/* ---------- Sheet ---------- */
+#backdrop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);z-index:50;opacity:0;transition:opacity .2s;display:flex;align-items:flex-end;justify-content:center}
+#backdrop.show{opacity:1}
+.sheet{width:100%;max-width:520px;max-height:calc(var(--vh) - var(--st) - 30px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-radius:24px 24px 0 0;padding:10px 20px calc(var(--sb) + 22px);transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.9,.3,1);-webkit-user-select:none}
+#backdrop.show .sheet{transform:none}
+@media (min-width:700px) and (min-height:500px){ #backdrop{align-items:center} .sheet{border-radius:24px;padding-bottom:22px} }
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 10px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.big-btn{height:52px;border-radius:15px;background:var(--panel2);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px}
+.big-btn.primary{background:var(--accent);color:#fff}
+.big-btn svg{width:20px;height:20px}
+.list{background:var(--panel2);border-radius:15px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);min-height:50px}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li small{display:block;color:var(--muted);font-size:12px}
+.li.danger{color:var(--danger)}
+.li svg{width:19px;height:19px;flex:none;opacity:.85}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.slot{background:var(--panel2);border-radius:12px;overflow:hidden;text-align:center;font-size:11px;color:var(--muted);padding:0 0 6px;position:relative}
+.slot .th{width:100%;padding-top:90%;position:relative;background:#000}
+.slot .th img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated}
+.slot .th span{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--line)}
+.slot b{display:block;color:var(--text);font-size:12px;margin-top:5px}
+.seg{display:flex;background:var(--panel2);border-radius:13px;padding:4px;gap:4px}
+.seg button{flex:1;height:36px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.pal{background:var(--panel2);border-radius:13px;padding:10px;text-align:left;font-size:13px;font-weight:600;border:2px solid transparent}
+.pal.on{border-color:var(--accent)}
+.sw{display:flex;height:16px;border-radius:5px;overflow:hidden;margin-bottom:7px}
+.sw i{flex:1}
+.toggle{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(20px)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;color:var(--text);min-width:70px;text-align:center}
+.kbd.wait{border-color:var(--accent);color:var(--accent)}
+.tin{width:100%;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 14px;-webkit-user-select:text;user-select:text}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-30px);opacity:0;visibility:hidden;background:rgba(30,30,42,.96);border:1px solid var(--line);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;z-index:80;transition:transform .25s;max-width:90vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+
+/* ---------- Player ---------- */
+#player{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;overflow:hidden;touch-action:none;display:flex;flex-direction:column}
+#screen-area{flex:none;display:flex;justify-content:center;align-items:center;padding:calc(var(--st) + 52px) 10px 10px;position:relative}
+#screen-box{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.6)}
+#screen{display:block;width:100%;height:100%;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated;image-rendering:crisp-edges;-ms-interpolation-mode:nearest-neighbor}
+#screen-box.smooth #screen{image-rendering:auto}
+#lcd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none;background:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)}
+#screen-box.lcd #lcd{display:block}
+#topbar{position:absolute;top:calc(var(--st) + 8px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#e8e8f0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill svg{width:16px;height:16px}
+.pill.on{background:var(--accent);color:#fff}
+#fps{font:600 11px ui-monospace,Menlo,monospace;color:#7f7;opacity:.8}
+#controls{flex:1;position:relative;min-height:220px}
+#controls .ctl{position:absolute;opacity:var(--cop,.9)}
+.dpad{width:var(--dps);height:var(--dps)}
+.dpad .arm{position:absolute;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge)}
+.dpad .h{left:0;right:0;top:33.3%;height:33.4%;border-radius:9px}
+.dpad .v{top:0;bottom:0;left:33.3%;width:33.4%;border-radius:9px}
+.dpad .c{position:absolute;left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:var(--btn)}
+.dpad i{position:absolute;width:33.4%;height:33.4%;display:flex;align-items:center;justify-content:center;transition:background .06s}
+.dpad i::after{content:"";width:0;height:0;border:6px solid transparent;opacity:.45}
+.dpad i.u{left:33.3%;top:0;border-radius:9px 9px 0 0}.dpad i.u::after{border-bottom-color:var(--btn-ink);margin-top:-6px}
+.dpad i.d{left:33.3%;bottom:0;border-radius:0 0 9px 9px}.dpad i.d::after{border-top-color:var(--btn-ink);margin-bottom:-6px}
+.dpad i.l{left:0;top:33.3%;border-radius:9px 0 0 9px}.dpad i.l::after{border-right-color:var(--btn-ink);margin-left:-6px}
+.dpad i.r{right:0;top:33.3%;border-radius:0 9px 9px 0}.dpad i.r::after{border-left-color:var(--btn-ink);margin-right:-6px}
+.dpad i.on{background:var(--btn-press)}.dpad i.on::after{opacity:.9}
+.gbtn{width:var(--bs);height:var(--bs);border-radius:50%;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--btn-ink);transition:transform .05s,background .05s}
+.gbtn.on{transform:scale(.92);background:var(--btn-press)}
+.sbtn{height:26px;width:70px;border-radius:13px;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--btn-ink);transition:transform .05s,background .05s}
+.sbtn.on{transform:scale(.94);background:var(--btn-press)}
+.shbtn{width:88px;height:34px;border-radius:10px;background:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn-edge);display:none;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--btn-ink);transition:transform .05s,background .05s}
+#player.gba .shbtn{display:flex}
+.shbtn.on{transform:scale(.94);background:var(--btn-press)}
+#player{background:var(--body,#0b0b0d);transition:background .25s}
+#player .pill{background:var(--pill);color:var(--ink)}
+#player .pill.on{background:var(--accent);color:#fff}
+#screen-box{box-shadow:0 0 0 var(--bezel-w,0px) var(--bezel,#000),0 14px 40px rgba(0,0,0,.35)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+/* compatibilità Safari datati: niente gap nei flex, grid con ripiego */
+.top,.brand,.ibtn,.row,.li,.pill,.seg,.big-btn{gap:0}
+.top>*+*{margin-left:12px}.brand>*+*{margin-left:10px}.row>*+*{margin-left:10px}.li>*+*{margin-left:12px}.seg>*+*{margin-left:4px}
+.ibtn svg+span{margin-left:7px}.pill svg{margin-right:7px}.big-btn svg{margin-right:9px}
+.grid{display:flex;flex-wrap:wrap;margin:-9px}.grid>*{width:calc(50% - 18px);margin:9px}
+.slots{display:flex}.slots>*{flex:1;min-width:0}.slots>*+*{margin-left:9px}
+.pals{display:flex;flex-wrap:wrap;margin:-4px}.pals>*{width:calc(50% - 8px);margin:4px}
+@media (min-width:600px){.grid>*{width:calc(25% - 18px)}.pals>*{width:calc(33.33% - 8px)}}
+@supports (display:grid){
+ .grid{display:grid;margin:0;grid-gap:18px}.grid>*{width:auto;margin:0}
+ .pals{display:grid;margin:0;grid-gap:9px}.pals>*{width:auto;margin:0}
+}
+#pause-ind{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-weight:800;letter-spacing:.12em;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- LIBRERIA -->
+  <section id="library">
+    <div class="top">
+      <div class="brand"><img class="logo" src="icon-192.png" alt=""><div><h1>Gamephone</h1><small>GB · GBC · GBA</small></div></div>
+      <button class="ibtn primary sq plus" id="btn-add" title="Aggiungi giochi" aria-label="Aggiungi giochi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <div id="lib-games"></div>
+    <div class="section-title">Homebrew incluso</div>
+    <div class="grid" id="lib-builtin"></div>
+    <div class="foot">Le ROM e i salvataggi restano solo in questo browser, su questo dispositivo.<br>Formati: .gb, .gbc, .gba, .zip · Tastiera: frecce, X = A, Z = B, Invio = Start, Shift destro = Select, Spazio = avanti veloce, Esc = menu</div>
+  </section>
+  <nav id="tabbar">
+    <button class="tab on" id="tab-lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Libreria</button>
+    <button class="tab" id="tab-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Impostazioni</button>
+  </nav>
+
+  <!-- PLAYER -->
+  <section id="player" class="hidden">
+    <div id="topbar">
+      <button class="pill" id="btn-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <span id="fps" class="hidden"></span>
+      <button class="pill" id="btn-ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z"/></svg><span id="ff-lbl">×1</span></button>
+    </div>
+    <div id="screen-area">
+      <div id="screen-box"><canvas id="screen" width="160" height="144"></canvas><div id="lcd"></div><div id="pause-ind" class="hidden">IN PAUSA</div></div>
+    </div>
+    <div id="controls">
+      <div class="ctl dpad" data-c="dpad"><div class="arm h"></div><div class="arm v"></div><div class="c"></div><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i></div>
+      <div class="ctl gbtn" data-c="b">B</div>
+      <div class="ctl gbtn" data-c="a">A</div>
+      <div class="ctl sbtn" data-c="select">SELECT</div>
+      <div class="ctl sbtn" data-c="start">START</div>
+      <div class="ctl shbtn" data-c="l">L</div>
+      <div class="ctl shbtn" data-c="r">R</div>
+    </div>
+  </section>
+</div>
+
+<div id="backdrop" class="hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="file-add" multiple class="hidden">
+<input type="file" id="file-sav" class="hidden">
+
+<script>
+/* Polyfill per Safari/iOS datati (iOS 9-12) */
+(function () {
+  var T = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array];
+  T.forEach(function (C) {
+    if (!C) return;
+    var P = C.prototype;
+    if (!P.slice) P.slice = function (a, b) { var s = Array.prototype.slice.call(this, a, b); return new C(s); };
+    if (!P.fill) P.fill = function (v, a, b) { var l = this.length; a = a == null ? 0 : (a < 0 ? Math.max(l + a, 0) : Math.min(a, l)); b = b == null ? l : (b < 0 ? Math.max(l + b, 0) : Math.min(b, l)); for (var i = a; i < b; i++) this[i] = v; return this; };
+    if (!P.forEach) P.forEach = Array.prototype.forEach;
+  });
+  if (!String.prototype.padStart) String.prototype.padStart = function (n, c) { var s = String(this); c = c == null ? ' ' : String(c); while (s.length < n) s = c + s; return s.slice(s.length - Math.max(n, String(this).length)); };
+  if (!Math.imul) Math.imul = function (a, b) { var ah = (a >>> 16) & 0xffff, al = a & 0xffff, bh = (b >>> 16) & 0xffff, bl = b & 0xffff; return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0) | 0); };
+  if (!Object.assign) Object.assign = function (t) { for (var i = 1; i < arguments.length; i++) { var s = arguments[i]; if (s) for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) t[k] = s[k]; } return t; };
+  if (!Array.from) Array.from = function (a) { return Array.prototype.slice.call(a); };
+  if (window.Element && !Element.prototype.matches) Element.prototype.matches = Element.prototype.webkitMatchesSelector || Element.prototype.msMatchesSelector;
+  if (window.Element && !Element.prototype.closest) Element.prototype.closest = function (s) { var e = this; while (e && e.nodeType === 1) { if (e.matches(s)) return e; e = e.parentNode; } return null; };
+  if (window.Element && !Element.prototype.remove) Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
+  if (!window.requestAnimationFrame) { window.requestAnimationFrame = window.webkitRequestAnimationFrame || function (f) { return setTimeout(function () { f(Date.now()); }, 16); }; window.cancelAnimationFrame = window.webkitCancelAnimationFrame || clearTimeout; }
+  if (!window.performance) window.performance = {};
+  if (!performance.now) { var t0 = Date.now(); performance.now = function () { return Date.now() - t0; }; }
+  if (!ArrayBuffer.prototype.slice) ArrayBuffer.prototype.slice = function (a, b) { var u = new Uint8Array(this); var r = Array.prototype.slice.call(u, a, b); return new Uint8Array(r).buffer; };
+  if (!window.Promise) document.documentElement.className += ' no-promise';
+})();
+
+</script>
+<script>
+"use strict";
+/* Gamephone — core emulatore Game Boy / Game Boy Color */
+(function (root) {
+    'use strict';
+    var FZ = 0x80, FN = 0x40, FH = 0x20, FC = 0x10;
+    // ---------- Tabella cicli (M-cycles) ----------
+    var CYC = new Uint8Array(256);
+    (function () {
+        var lo = [
+            1, 3, 2, 2, 1, 1, 2, 1, 5, 2, 2, 2, 1, 1, 2, 1,
+            1, 3, 2, 2, 1, 1, 2, 1, 3, 2, 2, 2, 1, 1, 2, 1,
+            2, 3, 2, 2, 1, 1, 2, 1, 2, 2, 2, 2, 1, 1, 2, 1,
+            2, 3, 2, 2, 3, 3, 3, 1, 2, 2, 2, 2, 1, 1, 2, 1
+        ];
+        var hi = [
+            2, 3, 3, 4, 3, 4, 2, 4, 2, 4, 3, 0, 3, 6, 2, 4,
+            2, 3, 3, 0, 3, 4, 2, 4, 2, 4, 3, 0, 3, 0, 2, 4,
+            3, 3, 2, 0, 0, 4, 2, 4, 4, 1, 4, 0, 0, 0, 2, 4,
+            3, 3, 2, 1, 0, 4, 2, 4, 3, 2, 4, 1, 0, 0, 2, 4
+        ];
+        for (var i = 0; i < 64; i++) {
+            CYC[i] = lo[i];
+            CYC[0xC0 + i] = hi[i];
+        }
+        for (var op = 0x40; op < 0xC0; op++) {
+            var c = 1;
+            if ((op & 7) === 6)
+                c = 2;
+            if (op >= 0x70 && op < 0x78)
+                c = 2;
+            CYC[op] = c;
+        }
+        CYC[0x76] = 1;
+    })();
+    // ---------- CPU (Sharp LR35902) ----------
+    var CPU = /** @class */ (function () {
+        function CPU(gb) {
+            this.gb = gb;
+        }
+        CPU.prototype.reset = function (cgb) {
+            if (cgb) {
+                this.a = 0x11;
+                this.f = 0x80;
+                this.b = 0x00;
+                this.c = 0x00;
+                this.d = 0xFF;
+                this.e = 0x56;
+                this.h = 0x00;
+                this.l = 0x0D;
+            }
+            else {
+                this.a = 0x01;
+                this.f = 0xB0;
+                this.b = 0x00;
+                this.c = 0x13;
+                this.d = 0x00;
+                this.e = 0xD8;
+                this.h = 0x01;
+                this.l = 0x4D;
+            }
+            this.sp = 0xFFFE;
+            this.pc = 0x0100;
+            this.ime = false;
+            this.imeDelay = 0;
+            this.halted = false;
+            this.haltBug = false;
+        };
+        CPU.prototype.fetch = function () { var v = this.gb.rb(this.pc); this.pc = (this.pc + 1) & 0xFFFF; return v; };
+        CPU.prototype.fetch16 = function () { var lo = this.fetch(); return lo | (this.fetch() << 8); };
+        CPU.prototype.push = function (v) { this.sp = (this.sp - 1) & 0xFFFF; this.gb.wb(this.sp, v >> 8); this.sp = (this.sp - 1) & 0xFFFF; this.gb.wb(this.sp, v & 0xFF); };
+        CPU.prototype.pop = function () { var lo = this.gb.rb(this.sp); this.sp = (this.sp + 1) & 0xFFFF; var hi = this.gb.rb(this.sp); this.sp = (this.sp + 1) & 0xFFFF; return lo | (hi << 8); };
+        CPU.prototype.hl = function () { return (this.h << 8) | this.l; };
+        CPU.prototype.setHL = function (v) { this.h = (v >> 8) & 0xFF; this.l = v & 0xFF; };
+        CPU.prototype.r8 = function (i) {
+            switch (i) {
+                case 0: return this.b;
+                case 1: return this.c;
+                case 2: return this.d;
+                case 3: return this.e;
+                case 4: return this.h;
+                case 5: return this.l;
+                case 6: return this.gb.rb(this.hl());
+                default: return this.a;
+            }
+        };
+        CPU.prototype.w8 = function (i, v) {
+            switch (i) {
+                case 0:
+                    this.b = v;
+                    break;
+                case 1:
+                    this.c = v;
+                    break;
+                case 2:
+                    this.d = v;
+                    break;
+                case 3:
+                    this.e = v;
+                    break;
+                case 4:
+                    this.h = v;
+                    break;
+                case 5:
+                    this.l = v;
+                    break;
+                case 6:
+                    this.gb.wb(this.hl(), v);
+                    break;
+                default: this.a = v;
+            }
+        };
+        CPU.prototype.inc8 = function (v) { var r = (v + 1) & 0xFF; this.f = (this.f & FC) | (r ? 0 : FZ) | ((v & 0xF) === 0xF ? FH : 0); return r; };
+        CPU.prototype.dec8 = function (v) { var r = (v - 1) & 0xFF; this.f = (this.f & FC) | FN | (r ? 0 : FZ) | ((v & 0xF) === 0 ? FH : 0); return r; };
+        CPU.prototype.addHL = function (v) { var hl = this.hl(); var r = hl + v; this.f = (this.f & FZ) | (((hl & 0xFFF) + (v & 0xFFF)) > 0xFFF ? FH : 0) | (r > 0xFFFF ? FC : 0); this.setHL(r & 0xFFFF); };
+        CPU.prototype.spE = function () { var e = this.fetch(); var sp = this.sp; this.f = (((sp & 0xF) + (e & 0xF)) > 0xF ? FH : 0) | (((sp & 0xFF) + e) > 0xFF ? FC : 0); return (sp + ((e << 24) >> 24)) & 0xFFFF; };
+        CPU.prototype.alu = function (op, v) {
+            var a = this.a;
+            var r;
+            switch (op) {
+                case 0:
+                    r = a + v;
+                    this.f = ((r & 0xFF) ? 0 : FZ) | (((a & 0xF) + (v & 0xF)) > 0xF ? FH : 0) | (r > 0xFF ? FC : 0);
+                    this.a = r & 0xFF;
+                    break;
+                case 1: {
+                    var c = (this.f >> 4) & 1;
+                    r = a + v + c;
+                    this.f = ((r & 0xFF) ? 0 : FZ) | (((a & 0xF) + (v & 0xF) + c) > 0xF ? FH : 0) | (r > 0xFF ? FC : 0);
+                    this.a = r & 0xFF;
+                    break;
+                }
+                case 2:
+                    r = a - v;
+                    this.f = FN | ((r & 0xFF) ? 0 : FZ) | ((a & 0xF) < (v & 0xF) ? FH : 0) | (r < 0 ? FC : 0);
+                    this.a = r & 0xFF;
+                    break;
+                case 3: {
+                    var c = (this.f >> 4) & 1;
+                    r = a - v - c;
+                    this.f = FN | ((r & 0xFF) ? 0 : FZ) | (((a & 0xF) - (v & 0xF) - c) < 0 ? FH : 0) | (r < 0 ? FC : 0);
+                    this.a = r & 0xFF;
+                    break;
+                }
+                case 4:
+                    this.a = a & v;
+                    this.f = (this.a ? 0 : FZ) | FH;
+                    break;
+                case 5:
+                    this.a = a ^ v;
+                    this.f = this.a ? 0 : FZ;
+                    break;
+                case 6:
+                    this.a = a | v;
+                    this.f = this.a ? 0 : FZ;
+                    break;
+                default:
+                    r = a - v;
+                    this.f = FN | ((r & 0xFF) ? 0 : FZ) | ((a & 0xF) < (v & 0xF) ? FH : 0) | (r < 0 ? FC : 0);
+            }
+        };
+        CPU.prototype.cond = function (i) {
+            switch (i) {
+                case 0: return !(this.f & FZ);
+                case 1: return !!(this.f & FZ);
+                case 2: return !(this.f & FC);
+                default: return !!(this.f & FC);
+            }
+        };
+        CPU.prototype.step = function () {
+            var gb = this.gb;
+            var pend = gb.ie & gb.iflag & 0x1F;
+            if (this.halted) {
+                if (!pend)
+                    return 4;
+                this.halted = false;
+            }
+            if (this.ime && pend) {
+                this.ime = false;
+                this.imeDelay = 0;
+                var i = 0;
+                while (!(pend & (1 << i)))
+                    i++;
+                gb.iflag &= ~(1 << i);
+                this.push(this.pc);
+                this.pc = 0x40 + i * 8;
+                return 20;
+            }
+            var op = gb.rb(this.pc);
+            if (this.haltBug)
+                this.haltBug = false;
+            else
+                this.pc = (this.pc + 1) & 0xFFFF;
+            var cyc = this.exec(op);
+            if (this.imeDelay) {
+                if (--this.imeDelay === 0)
+                    this.ime = true;
+            }
+            return cyc * 4;
+        };
+        CPU.prototype.exec = function (op) {
+            var gb = this.gb;
+            if (op >= 0x40 && op < 0x80) {
+                if (op === 0x76) {
+                    if (!this.ime && (gb.ie & gb.iflag & 0x1F))
+                        this.haltBug = true;
+                    else
+                        this.halted = true;
+                    return 1;
+                }
+                this.w8((op >> 3) & 7, this.r8(op & 7));
+                return CYC[op];
+            }
+            if (op >= 0x80 && op < 0xC0) {
+                this.alu((op >> 3) & 7, this.r8(op & 7));
+                return CYC[op];
+            }
+            var t, v;
+            switch (op) {
+                case 0x00: break;
+                case 0x01:
+                    this.c = this.fetch();
+                    this.b = this.fetch();
+                    break;
+                case 0x02:
+                    gb.wb((this.b << 8) | this.c, this.a);
+                    break;
+                case 0x03:
+                    t = (((this.b << 8) | this.c) + 1) & 0xFFFF;
+                    this.b = t >> 8;
+                    this.c = t & 0xFF;
+                    break;
+                case 0x04:
+                    this.b = this.inc8(this.b);
+                    break;
+                case 0x05:
+                    this.b = this.dec8(this.b);
+                    break;
+                case 0x06:
+                    this.b = this.fetch();
+                    break;
+                case 0x07:
+                    t = this.a >> 7;
+                    this.a = ((this.a << 1) | t) & 0xFF;
+                    this.f = t ? FC : 0;
+                    break;
+                case 0x08:
+                    t = this.fetch16();
+                    gb.wb(t, this.sp & 0xFF);
+                    gb.wb((t + 1) & 0xFFFF, this.sp >> 8);
+                    break;
+                case 0x09:
+                    this.addHL((this.b << 8) | this.c);
+                    break;
+                case 0x0A:
+                    this.a = gb.rb((this.b << 8) | this.c);
+                    break;
+                case 0x0B:
+                    t = (((this.b << 8) | this.c) - 1) & 0xFFFF;
+                    this.b = t >> 8;
+                    this.c = t & 0xFF;
+                    break;
+                case 0x0C:
+                    this.c = this.inc8(this.c);
+                    break;
+                case 0x0D:
+                    this.c = this.dec8(this.c);
+                    break;
+                case 0x0E:
+                    this.c = this.fetch();
+                    break;
+                case 0x0F:
+                    t = this.a & 1;
+                    this.a = (this.a >> 1) | (t << 7);
+                    this.f = t ? FC : 0;
+                    break;
+                case 0x10:
+                    this.fetch();
+                    gb.stop();
+                    break;
+                case 0x11:
+                    this.e = this.fetch();
+                    this.d = this.fetch();
+                    break;
+                case 0x12:
+                    gb.wb((this.d << 8) | this.e, this.a);
+                    break;
+                case 0x13:
+                    t = (((this.d << 8) | this.e) + 1) & 0xFFFF;
+                    this.d = t >> 8;
+                    this.e = t & 0xFF;
+                    break;
+                case 0x14:
+                    this.d = this.inc8(this.d);
+                    break;
+                case 0x15:
+                    this.d = this.dec8(this.d);
+                    break;
+                case 0x16:
+                    this.d = this.fetch();
+                    break;
+                case 0x17:
+                    t = this.a >> 7;
+                    this.a = ((this.a << 1) | ((this.f >> 4) & 1)) & 0xFF;
+                    this.f = t ? FC : 0;
+                    break;
+                case 0x18:
+                    t = this.fetch();
+                    this.pc = (this.pc + ((t << 24) >> 24)) & 0xFFFF;
+                    break;
+                case 0x19:
+                    this.addHL((this.d << 8) | this.e);
+                    break;
+                case 0x1A:
+                    this.a = gb.rb((this.d << 8) | this.e);
+                    break;
+                case 0x1B:
+                    t = (((this.d << 8) | this.e) - 1) & 0xFFFF;
+                    this.d = t >> 8;
+                    this.e = t & 0xFF;
+                    break;
+                case 0x1C:
+                    this.e = this.inc8(this.e);
+                    break;
+                case 0x1D:
+                    this.e = this.dec8(this.e);
+                    break;
+                case 0x1E:
+                    this.e = this.fetch();
+                    break;
+                case 0x1F:
+                    t = this.a & 1;
+                    this.a = (this.a >> 1) | ((this.f & FC) ? 0x80 : 0);
+                    this.f = t ? FC : 0;
+                    break;
+                case 0x20:
+                case 0x28:
+                case 0x30:
+                case 0x38:
+                    t = this.fetch();
+                    if (this.cond((op >> 3) & 3)) {
+                        this.pc = (this.pc + ((t << 24) >> 24)) & 0xFFFF;
+                        return 3;
+                    }
+                    break;
+                case 0x21:
+                    this.l = this.fetch();
+                    this.h = this.fetch();
+                    break;
+                case 0x22:
+                    t = this.hl();
+                    gb.wb(t, this.a);
+                    this.setHL((t + 1) & 0xFFFF);
+                    break;
+                case 0x23:
+                    this.setHL((this.hl() + 1) & 0xFFFF);
+                    break;
+                case 0x24:
+                    this.h = this.inc8(this.h);
+                    break;
+                case 0x25:
+                    this.h = this.dec8(this.h);
+                    break;
+                case 0x26:
+                    this.h = this.fetch();
+                    break;
+                case 0x27: {
+                    var a = this.a, f = this.f;
+                    if (!(f & FN)) {
+                        if ((f & FC) || a > 0x99) {
+                            a += 0x60;
+                            f |= FC;
+                        }
+                        if ((f & FH) || (a & 0x0F) > 0x09)
+                            a += 0x06;
+                    }
+                    else {
+                        if (f & FC)
+                            a -= 0x60;
+                        if (f & FH)
+                            a -= 0x06;
+                    }
+                    a &= 0xFF;
+                    this.a = a;
+                    this.f = (a ? 0 : FZ) | (f & (FN | FC));
+                    break;
+                }
+                case 0x29:
+                    this.addHL(this.hl());
+                    break;
+                case 0x2A:
+                    t = this.hl();
+                    this.a = gb.rb(t);
+                    this.setHL((t + 1) & 0xFFFF);
+                    break;
+                case 0x2B:
+                    this.setHL((this.hl() - 1) & 0xFFFF);
+                    break;
+                case 0x2C:
+                    this.l = this.inc8(this.l);
+                    break;
+                case 0x2D:
+                    this.l = this.dec8(this.l);
+                    break;
+                case 0x2E:
+                    this.l = this.fetch();
+                    break;
+                case 0x2F:
+                    this.a ^= 0xFF;
+                    this.f |= FN | FH;
+                    break;
+                case 0x31:
+                    this.sp = this.fetch16();
+                    break;
+                case 0x32:
+                    t = this.hl();
+                    gb.wb(t, this.a);
+                    this.setHL((t - 1) & 0xFFFF);
+                    break;
+                case 0x33:
+                    this.sp = (this.sp + 1) & 0xFFFF;
+                    break;
+                case 0x34:
+                    t = this.hl();
+                    gb.wb(t, this.inc8(gb.rb(t)));
+                    break;
+                case 0x35:
+                    t = this.hl();
+                    gb.wb(t, this.dec8(gb.rb(t)));
+                    break;
+                case 0x36:
+                    gb.wb(this.hl(), this.fetch());
+                    break;
+                case 0x37:
+                    this.f = (this.f & FZ) | FC;
+                    break;
+                case 0x39:
+                    this.addHL(this.sp);
+                    break;
+                case 0x3A:
+                    t = this.hl();
+                    this.a = gb.rb(t);
+                    this.setHL((t - 1) & 0xFFFF);
+                    break;
+                case 0x3B:
+                    this.sp = (this.sp - 1) & 0xFFFF;
+                    break;
+                case 0x3C:
+                    this.a = this.inc8(this.a);
+                    break;
+                case 0x3D:
+                    this.a = this.dec8(this.a);
+                    break;
+                case 0x3E:
+                    this.a = this.fetch();
+                    break;
+                case 0x3F:
+                    this.f = ((this.f & (FZ | FC)) ^ FC);
+                    break;
+                case 0xC0:
+                case 0xC8:
+                case 0xD0:
+                case 0xD8:
+                    if (this.cond((op >> 3) & 3)) {
+                        this.pc = this.pop();
+                        return 5;
+                    }
+                    break;
+                case 0xC1:
+                    t = this.pop();
+                    this.b = t >> 8;
+                    this.c = t & 0xFF;
+                    break;
+                case 0xD1:
+                    t = this.pop();
+                    this.d = t >> 8;
+                    this.e = t & 0xFF;
+                    break;
+                case 0xE1:
+                    t = this.pop();
+                    this.h = t >> 8;
+                    this.l = t & 0xFF;
+                    break;
+                case 0xF1:
+                    t = this.pop();
+                    this.a = t >> 8;
+                    this.f = t & 0xF0;
+                    break;
+                case 0xC2:
+                case 0xCA:
+                case 0xD2:
+                case 0xDA:
+                    t = this.fetch16();
+                    if (this.cond((op >> 3) & 3)) {
+                        this.pc = t;
+                        return 4;
+                    }
+                    break;
+                case 0xC3:
+                    this.pc = this.fetch16();
+                    break;
+                case 0xC4:
+                case 0xCC:
+                case 0xD4:
+                case 0xDC:
+                    t = this.fetch16();
+                    if (this.cond((op >> 3) & 3)) {
+                        this.push(this.pc);
+                        this.pc = t;
+                        return 6;
+                    }
+                    break;
+                case 0xC5:
+                    this.push((this.b << 8) | this.c);
+                    break;
+                case 0xD5:
+                    this.push((this.d << 8) | this.e);
+                    break;
+                case 0xE5:
+                    this.push((this.h << 8) | this.l);
+                    break;
+                case 0xF5:
+                    this.push((this.a << 8) | (this.f & 0xF0));
+                    break;
+                case 0xC6:
+                    this.alu(0, this.fetch());
+                    break;
+                case 0xCE:
+                    this.alu(1, this.fetch());
+                    break;
+                case 0xD6:
+                    this.alu(2, this.fetch());
+                    break;
+                case 0xDE:
+                    this.alu(3, this.fetch());
+                    break;
+                case 0xE6:
+                    this.alu(4, this.fetch());
+                    break;
+                case 0xEE:
+                    this.alu(5, this.fetch());
+                    break;
+                case 0xF6:
+                    this.alu(6, this.fetch());
+                    break;
+                case 0xFE:
+                    this.alu(7, this.fetch());
+                    break;
+                case 0xC7:
+                case 0xCF:
+                case 0xD7:
+                case 0xDF:
+                case 0xE7:
+                case 0xEF:
+                case 0xF7:
+                case 0xFF:
+                    this.push(this.pc);
+                    this.pc = op & 0x38;
+                    break;
+                case 0xC9:
+                    this.pc = this.pop();
+                    break;
+                case 0xD9:
+                    this.pc = this.pop();
+                    this.ime = true;
+                    this.imeDelay = 0;
+                    break;
+                case 0xCB: return this.execCB(this.fetch());
+                case 0xCD:
+                    t = this.fetch16();
+                    this.push(this.pc);
+                    this.pc = t;
+                    break;
+                case 0xE0:
+                    gb.wb(0xFF00 | this.fetch(), this.a);
+                    break;
+                case 0xF0:
+                    this.a = gb.rb(0xFF00 | this.fetch());
+                    break;
+                case 0xE2:
+                    gb.wb(0xFF00 | this.c, this.a);
+                    break;
+                case 0xF2:
+                    this.a = gb.rb(0xFF00 | this.c);
+                    break;
+                case 0xE8:
+                    this.sp = this.spE();
+                    break;
+                case 0xF8:
+                    this.setHL(this.spE());
+                    break;
+                case 0xE9:
+                    this.pc = this.hl();
+                    break;
+                case 0xF9:
+                    this.sp = this.hl();
+                    break;
+                case 0xEA:
+                    gb.wb(this.fetch16(), this.a);
+                    break;
+                case 0xFA:
+                    this.a = gb.rb(this.fetch16());
+                    break;
+                case 0xF3:
+                    this.ime = false;
+                    this.imeDelay = 0;
+                    break;
+                case 0xFB:
+                    if (!this.ime)
+                        this.imeDelay = 2;
+                    break;
+                default: return 1; // opcode illegale: ignorato
+            }
+            return CYC[op];
+        };
+        CPU.prototype.execCB = function (op) {
+            var i = op & 7, x = op >> 6, y = (op >> 3) & 7;
+            var v = this.r8(i), r;
+            if (x === 1) { // BIT
+                this.f = (this.f & FC) | FH | ((v >> y) & 1 ? 0 : FZ);
+                return i === 6 ? 3 : 2;
+            }
+            if (x === 2)
+                r = v & ~(1 << y);
+            else if (x === 3)
+                r = v | (1 << y);
+            else {
+                var c = void 0;
+                switch (y) {
+                    case 0:
+                        c = v >> 7;
+                        r = ((v << 1) | c) & 0xFF;
+                        break;
+                    case 1:
+                        c = v & 1;
+                        r = (v >> 1) | (c << 7);
+                        break;
+                    case 2:
+                        c = v >> 7;
+                        r = ((v << 1) | ((this.f >> 4) & 1)) & 0xFF;
+                        break;
+                    case 3:
+                        c = v & 1;
+                        r = (v >> 1) | ((this.f & FC) ? 0x80 : 0);
+                        break;
+                    case 4:
+                        c = v >> 7;
+                        r = (v << 1) & 0xFF;
+                        break;
+                    case 5:
+                        c = v & 1;
+                        r = (v >> 1) | (v & 0x80);
+                        break;
+                    case 6:
+                        c = 0;
+                        r = ((v << 4) | (v >> 4)) & 0xFF;
+                        break;
+                    default:
+                        c = v & 1;
+                        r = v >> 1;
+                }
+                this.f = (r ? 0 : FZ) | (c ? FC : 0);
+            }
+            this.w8(i, r);
+            return i === 6 ? 4 : 2;
+        };
+        return CPU;
+    }());
+    // ---------- Cartuccia / MBC ----------
+    var RAM_SIZES = [0, 0x800, 0x2000, 0x8000, 0x20000, 0x10000];
+    var Cartridge = /** @class */ (function () {
+        function Cartridge(data) {
+            var len = Math.max(0x8000, data.length);
+            len = Math.ceil(len / 0x4000) * 0x4000;
+            var rom = new Uint8Array(len);
+            rom.fill(0xFF);
+            rom.set(data);
+            this.rom = rom;
+            this.nbanks = len / 0x4000;
+            var type = rom[0x147];
+            this.type = type;
+            this.mbc = 0;
+            this.battery = false;
+            this.rtc = false;
+            this.rumble = false;
+            switch (type) {
+                case 0x00:
+                case 0x08: break;
+                case 0x09:
+                    this.battery = true;
+                    break;
+                case 0x01:
+                case 0x02:
+                    this.mbc = 1;
+                    break;
+                case 0x03:
+                    this.mbc = 1;
+                    this.battery = true;
+                    break;
+                case 0x05:
+                    this.mbc = 2;
+                    break;
+                case 0x06:
+                    this.mbc = 2;
+                    this.battery = true;
+                    break;
+                case 0x0F:
+                case 0x10:
+                    this.mbc = 3;
+                    this.rtc = true;
+                    this.battery = true;
+                    break;
+                case 0x11:
+                case 0x12:
+                    this.mbc = 3;
+                    break;
+                case 0x13:
+                    this.mbc = 3;
+                    this.battery = true;
+                    break;
+                case 0x19:
+                case 0x1A:
+                    this.mbc = 5;
+                    break;
+                case 0x1B:
+                    this.mbc = 5;
+                    this.battery = true;
+                    break;
+                case 0x1C:
+                case 0x1D:
+                    this.mbc = 5;
+                    this.rumble = true;
+                    break;
+                case 0x1E:
+                    this.mbc = 5;
+                    this.rumble = true;
+                    this.battery = true;
+                    break;
+                default:
+                    this.mbc = type > 0 ? 5 : 0;
+                    this.unsupported = true;
+            }
+            var ramLen = this.mbc === 2 ? 512 : (RAM_SIZES[rom[0x149]] || 0);
+            if (this.mbc === 5 && ramLen === 0 && this.battery)
+                ramLen = 0x2000;
+            this.ram = new Uint8Array(ramLen);
+            this.ram.fill(0xFF);
+            // titolo
+            var cgbFlag = rom[0x143];
+            this.cgbFlag = cgbFlag;
+            var tEnd = (cgbFlag & 0x80) ? 0x143 : 0x144;
+            var title = '';
+            for (var a = 0x134; a < tEnd; a++) {
+                var ch = rom[a];
+                if (ch === 0)
+                    break;
+                if (ch >= 32 && ch < 127)
+                    title += String.fromCharCode(ch);
+            }
+            this.title = title.trim();
+            var sum = 0;
+            for (var a = 0x134; a <= 0x14C; a++)
+                sum = (sum - rom[a] - 1) & 0xFF;
+            this.headerOk = sum === rom[0x14D];
+            this.reset();
+        }
+        Cartridge.prototype.reset = function () {
+            this.ramEn = false;
+            this.bank1 = 1;
+            this.bank2 = 0;
+            this.mode = 0;
+            this.ramSel = 0;
+            this.romBank = 1;
+            this.off0 = 0;
+            this.off1 = 0x4000;
+            this.ramOff = 0;
+            this.rtcSecs = this.rtcSecs || 0;
+            this.rtcLast = this.rtcLast || Date.now() / 1000;
+            this.rtcHalt = this.rtcHalt || false;
+            this.rtcCarry = this.rtcCarry || false;
+            this.latch = [0, 0, 0, 0, 0];
+            this.latchPrev = 0xFF;
+            this.dirty = false;
+            this.update();
+        };
+        Cartridge.prototype.update = function () {
+            var nb = this.nbanks;
+            var ramLen = this.ram.length;
+            if (this.mbc === 1) {
+                this.off0 = this.mode ? (((this.bank2 << 5) % nb) * 0x4000) : 0;
+                this.off1 = (((this.bank2 << 5) | this.bank1) % nb) * 0x4000;
+                this.ramOff = (this.mode && ramLen) ? ((this.bank2 * 0x2000) % ramLen) : 0;
+            }
+            else if (this.mbc === 2 || this.mbc === 3 || this.mbc === 5) {
+                this.off0 = 0;
+                this.off1 = (this.romBank % nb) * 0x4000;
+                if (this.mbc !== 2)
+                    this.ramOff = ramLen ? (((this.ramSel & 0x0F) * 0x2000) % ramLen) : 0;
+            }
+        };
+        Cartridge.prototype.readRom = function (a) { return a < 0x4000 ? this.rom[this.off0 + a] : this.rom[this.off1 + a - 0x4000]; };
+        Cartridge.prototype.writeRom = function (a, v) {
+            switch (this.mbc) {
+                case 1:
+                    if (a < 0x2000)
+                        this.ramEn = (v & 0x0F) === 0x0A;
+                    else if (a < 0x4000) {
+                        this.bank1 = (v & 0x1F) || 1;
+                    }
+                    else if (a < 0x6000)
+                        this.bank2 = v & 3;
+                    else
+                        this.mode = v & 1;
+                    break;
+                case 2:
+                    if (a < 0x4000) {
+                        if (a & 0x100)
+                            this.romBank = (v & 0x0F) || 1;
+                        else
+                            this.ramEn = (v & 0x0F) === 0x0A;
+                    }
+                    break;
+                case 3:
+                    if (a < 0x2000)
+                        this.ramEn = (v & 0x0F) === 0x0A;
+                    else if (a < 0x4000)
+                        this.romBank = (v & 0x7F) || 1;
+                    else if (a < 0x6000)
+                        this.ramSel = v;
+                    else {
+                        if (this.latchPrev === 0 && v === 1 && this.rtc) {
+                            this.rtcUpdate();
+                            this.latch = this.rtcRegs();
+                        }
+                        this.latchPrev = v;
+                    }
+                    break;
+                case 5:
+                    if (a < 0x2000)
+                        this.ramEn = (v & 0x0F) === 0x0A;
+                    else if (a < 0x3000)
+                        this.romBank = (this.romBank & 0x100) | v;
+                    else if (a < 0x4000)
+                        this.romBank = (this.romBank & 0xFF) | ((v & 1) << 8);
+                    else if (a < 0x6000)
+                        this.ramSel = this.rumble ? (v & 0x07) : (v & 0x0F);
+                    break;
+            }
+            this.update();
+        };
+        Cartridge.prototype.readRam = function (a) {
+            if (this.mbc === 0)
+                return this.ram.length ? this.ram[(a - 0xA000) % this.ram.length] : 0xFF;
+            if (!this.ramEn)
+                return 0xFF;
+            if (this.mbc === 2)
+                return this.ram[(a - 0xA000) & 0x1FF] | 0xF0;
+            if (this.mbc === 3 && this.ramSel >= 0x08) {
+                if (!this.rtc || this.ramSel > 0x0C)
+                    return 0xFF;
+                return this.latch[this.ramSel - 8];
+            }
+            if (!this.ram.length)
+                return 0xFF;
+            return this.ram[this.ramOff + ((a - 0xA000) & 0x1FFF)];
+        };
+        Cartridge.prototype.writeRam = function (a, v) {
+            if (this.mbc === 0) {
+                if (this.ram.length) {
+                    this.ram[(a - 0xA000) % this.ram.length] = v;
+                    this.dirty = true;
+                }
+                return;
+            }
+            if (!this.ramEn)
+                return;
+            if (this.mbc === 2) {
+                this.ram[(a - 0xA000) & 0x1FF] = v & 0x0F;
+                this.dirty = true;
+                return;
+            }
+            if (this.mbc === 3 && this.ramSel >= 0x08) {
+                if (!this.rtc || this.ramSel > 0x0C)
+                    return;
+                this.rtcUpdate();
+                var r = this.rtcRegs();
+                r[this.ramSel - 8] = v;
+                var days = r[3] | ((r[4] & 1) << 8);
+                this.rtcSecs = (r[0] % 60) + (r[1] % 60) * 60 + (r[2] % 24) * 3600 + days * 86400;
+                this.rtcHalt = !!(r[4] & 0x40);
+                this.rtcCarry = !!(r[4] & 0x80);
+                this.dirty = true;
+                return;
+            }
+            if (!this.ram.length)
+                return;
+            this.ram[this.ramOff + ((a - 0xA000) & 0x1FFF)] = v;
+            this.dirty = true;
+        };
+        Cartridge.prototype.rtcUpdate = function () {
+            var now = Date.now() / 1000;
+            if (!this.rtcHalt)
+                this.rtcSecs += Math.max(0, now - this.rtcLast);
+            this.rtcLast = now;
+            if (this.rtcSecs >= 512 * 86400) {
+                this.rtcSecs %= 512 * 86400;
+                this.rtcCarry = true;
+            }
+        };
+        Cartridge.prototype.rtcRegs = function () {
+            var t = Math.floor(this.rtcSecs), days = Math.floor(t / 86400);
+            return [t % 60, Math.floor(t / 60) % 60, Math.floor(t / 3600) % 24, days & 0xFF,
+                ((days >> 8) & 1) | (this.rtcHalt ? 0x40 : 0) | (this.rtcCarry ? 0x80 : 0)];
+        };
+        Cartridge.prototype.exportSave = function () {
+            if (this.rtc)
+                this.rtcUpdate();
+            return { ram: this.ram.slice(), rtc: this.rtc ? { secs: this.rtcSecs, last: this.rtcLast, halt: this.rtcHalt, carry: this.rtcCarry } : null };
+        };
+        Cartridge.prototype.importSave = function (s) {
+            if (!s)
+                return;
+            if (s.ram) {
+                var n = Math.min(s.ram.length, this.ram.length);
+                this.ram.set(s.ram.subarray ? s.ram.subarray(0, n) : s.ram.slice(0, n));
+            }
+            if (s.rtc && this.rtc) {
+                this.rtcSecs = s.rtc.secs;
+                this.rtcLast = s.rtc.last;
+                this.rtcHalt = s.rtc.halt;
+                this.rtcCarry = s.rtc.carry;
+            }
+        };
+        return Cartridge;
+    }());
+    // ---------- PPU ----------
+    function cgbColor(lo, hi) {
+        var c = lo | (hi << 8);
+        var r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
+        return (0xFF000000 | (((b << 3) | (b >> 2)) << 16) | (((g << 3) | (g >> 2)) << 8) | ((r << 3) | (r >> 2))) >>> 0;
+    }
+    var PPU = /** @class */ (function () {
+        function PPU(gb) {
+            this.gb = gb;
+            this.fb = new Uint32Array(160 * 144);
+            this.fb8 = new Uint8ClampedArray(this.fb.buffer);
+            this.shades = { bg: new Uint32Array(4), o0: new Uint32Array(4), o1: new Uint32Array(4) };
+            this.setShades([0xE0F8D0, 0x88C070, 0x346856, 0x081820]);
+            this.bgci = new Uint8Array(160);
+            this.bgpr = new Uint8Array(160);
+            this.taken = new Uint8Array(160);
+            this.sprBuf = new Int16Array(10);
+            this.reset();
+        }
+        PPU.rgb = function (hex) { return (0xFF000000 | ((hex & 0xFF) << 16) | (hex & 0xFF00) | ((hex >> 16) & 0xFF)) >>> 0; };
+        PPU.prototype.setShades = function (bg, o0, o1) {
+            o0 = o0 || bg;
+            o1 = o1 || o0;
+            for (var i = 0; i < 4; i++) {
+                this.shades.bg[i] = PPU.rgb(bg[i]);
+                this.shades.o0[i] = PPU.rgb(o0[i]);
+                this.shades.o1[i] = PPU.rgb(o1[i]);
+            }
+        };
+        PPU.prototype.reset = function () {
+            this.lcdc = 0x91;
+            this.statSel = 0;
+            this.mode = 1;
+            this.ly = 0;
+            this.lyc = 0;
+            this.coinc = true;
+            this.scx = 0;
+            this.scy = 0;
+            this.bgp = 0xFC;
+            this.obp0 = 0xFF;
+            this.obp1 = 0xFF;
+            this.wy = 0;
+            this.wx = 0;
+            this.dot = 400;
+            this.ly = 153;
+            this.mode = 1;
+            this.winLine = 0;
+            this.statLine = false;
+            this.offDots = 0;
+            this.frameReady = false;
+            this.bgPal = new Uint8Array(64).fill(0xFF);
+            this.objPal = new Uint8Array(64).fill(0xFF);
+            this.bgPalC = new Uint32Array(32).fill(0xFFFFFFFF);
+            this.objPalC = new Uint32Array(32).fill(0xFFFFFFFF);
+            this.bcps = 0;
+            this.ocps = 0;
+            this.fb.fill(this.gb.cgb ? 0xFFFFFFFF : this.shades.bg[0]);
+        };
+        PPU.prototype.read = function (a) {
+            switch (a) {
+                case 0xFF40: return this.lcdc;
+                case 0xFF41: return 0x80 | this.statSel | (this.coinc ? 4 : 0) | ((this.lcdc & 0x80) ? this.mode : 0);
+                case 0xFF42: return this.scy;
+                case 0xFF43: return this.scx;
+                case 0xFF44: return (this.lcdc & 0x80) ? this.ly : 0;
+                case 0xFF45: return this.lyc;
+                case 0xFF47: return this.bgp;
+                case 0xFF48: return this.obp0;
+                case 0xFF49: return this.obp1;
+                case 0xFF4A: return this.wy;
+                case 0xFF4B: return this.wx;
+                case 0xFF68: return this.gb.cgb ? (this.bcps | 0x40) : 0xFF;
+                case 0xFF69: return this.gb.cgb ? this.bgPal[this.bcps & 0x3F] : 0xFF;
+                case 0xFF6A: return this.gb.cgb ? (this.ocps | 0x40) : 0xFF;
+                case 0xFF6B: return this.gb.cgb ? this.objPal[this.ocps & 0x3F] : 0xFF;
+            }
+            return 0xFF;
+        };
+        PPU.prototype.write = function (a, v) {
+            switch (a) {
+                case 0xFF40: {
+                    var was = this.lcdc & 0x80;
+                    this.lcdc = v;
+                    if (was && !(v & 0x80)) {
+                        this.ly = 0;
+                        this.dot = 0;
+                        this.mode = 0;
+                        this.winLine = 0;
+                        this.statLine = false;
+                        this.fb.fill(this.gb.cgb ? 0xFFFFFFFF : this.shades.bg[0]);
+                    }
+                    else if (!was && (v & 0x80)) {
+                        this.ly = 0;
+                        this.dot = 0;
+                        this.mode = 2;
+                        this.offDots = 0;
+                        this.winLine = 0;
+                        this.coinc = this.ly === this.lyc;
+                        this.updateStat();
+                    }
+                    break;
+                }
+                case 0xFF41:
+                    this.statSel = v & 0x78;
+                    this.updateStat();
+                    break;
+                case 0xFF42:
+                    this.scy = v;
+                    break;
+                case 0xFF43:
+                    this.scx = v;
+                    break;
+                case 0xFF45:
+                    this.lyc = v;
+                    if (this.lcdc & 0x80) {
+                        this.coinc = this.ly === this.lyc;
+                        this.updateStat();
+                    }
+                    break;
+                case 0xFF47:
+                    this.bgp = v;
+                    break;
+                case 0xFF48:
+                    this.obp0 = v;
+                    break;
+                case 0xFF49:
+                    this.obp1 = v;
+                    break;
+                case 0xFF4A:
+                    this.wy = v;
+                    break;
+                case 0xFF4B:
+                    this.wx = v;
+                    break;
+                case 0xFF68:
+                    this.bcps = v & 0xBF;
+                    break;
+                case 0xFF69: {
+                    var i = this.bcps & 0x3F;
+                    this.bgPal[i] = v;
+                    var p = i >> 1;
+                    this.bgPalC[p] = cgbColor(this.bgPal[p * 2], this.bgPal[p * 2 + 1]);
+                    if (this.bcps & 0x80)
+                        this.bcps = 0x80 | ((i + 1) & 0x3F);
+                    break;
+                }
+                case 0xFF6A:
+                    this.ocps = v & 0xBF;
+                    break;
+                case 0xFF6B: {
+                    var i = this.ocps & 0x3F;
+                    this.objPal[i] = v;
+                    var p = i >> 1;
+                    this.objPalC[p] = cgbColor(this.objPal[p * 2], this.objPal[p * 2 + 1]);
+                    if (this.ocps & 0x80)
+                        this.ocps = 0x80 | ((i + 1) & 0x3F);
+                    break;
+                }
+            }
+        };
+        PPU.prototype.updateStat = function () {
+            if (!(this.lcdc & 0x80)) {
+                this.statLine = false;
+                return;
+            }
+            var s = this.statSel, m = this.mode;
+            var line = (this.coinc && (s & 0x40)) || (m === 0 && (s & 0x08)) || (m === 1 && (s & 0x10)) || (m === 2 && (s & 0x20));
+            if (line && !this.statLine)
+                this.gb.iflag |= 2;
+            this.statLine = !!line;
+        };
+        PPU.prototype.tick = function (dots) {
+            if (!(this.lcdc & 0x80)) {
+                this.offDots += dots;
+                if (this.offDots >= 70224) {
+                    this.offDots -= 70224;
+                    this.frameReady = true;
+                }
+                return;
+            }
+            this.dot += dots;
+            for (;;) {
+                if (this.ly < 144) {
+                    if (this.mode === 2) {
+                        if (this.dot >= 80) {
+                            this.mode = 3;
+                        }
+                        else
+                            break;
+                    }
+                    else if (this.mode === 3) {
+                        if (this.dot >= 252) {
+                            this.mode = 0;
+                            this.renderLine();
+                            this.gb.hblankDma();
+                            this.updateStat();
+                        }
+                        else
+                            break;
+                    }
+                    else {
+                        if (this.dot >= 456) {
+                            this.dot -= 456;
+                            this.ly++;
+                            if (this.ly === 144) {
+                                this.mode = 1;
+                                this.gb.iflag |= 1;
+                                this.frameReady = true;
+                            }
+                            else
+                                this.mode = 2;
+                            this.coinc = this.ly === this.lyc;
+                            this.updateStat();
+                        }
+                        else
+                            break;
+                    }
+                }
+                else {
+                    if (this.dot >= 456) {
+                        this.dot -= 456;
+                        this.ly++;
+                        if (this.ly > 153) {
+                            this.ly = 0;
+                            this.mode = 2;
+                            this.winLine = 0;
+                        }
+                        this.coinc = this.ly === this.lyc;
+                        this.updateStat();
+                    }
+                    else
+                        break;
+                }
+            }
+        };
+        PPU.prototype.renderLine = function () {
+            var gb = this.gb, cgb = gb.cgb, vram = gb.vram, lcdc = this.lcdc, ly = this.ly;
+            var fb = this.fb, base = ly * 160;
+            var bgci = this.bgci, bgpr = this.bgpr;
+            var sh = this.shades;
+            if (cgb || (lcdc & 1)) {
+                var winOn = (lcdc & 0x20) && ly >= this.wy && this.wx <= 166;
+                var wxs = this.wx - 7;
+                var bgMap = (lcdc & 0x08) ? 0x1C00 : 0x1800;
+                var winMap = (lcdc & 0x40) ? 0x1C00 : 0x1800;
+                var unsignedTiles = lcdc & 0x10;
+                var scx = this.scx, sy = (ly + this.scy) & 255;
+                var usedWin = false;
+                var lastKey = -1, lo = 0, hi = 0, attr = 0;
+                for (var x = 0; x < 160; x++) {
+                    var map = void 0, px = void 0, py = void 0;
+                    if (winOn && x >= wxs) {
+                        map = winMap;
+                        px = x - wxs;
+                        py = this.winLine;
+                        usedWin = true;
+                    }
+                    else {
+                        map = bgMap;
+                        px = (x + scx) & 255;
+                        py = sy;
+                    }
+                    var mapAddr = map + ((py >> 3) << 5) + (px >> 3);
+                    var key = (mapAddr << 3) | (py & 7);
+                    if (key !== lastKey) {
+                        lastKey = key;
+                        var idx = vram[mapAddr];
+                        attr = cgb ? vram[0x2000 + mapAddr] : 0;
+                        var tAddr = unsignedTiles ? idx * 16 : 0x1000 + ((idx << 24) >> 24) * 16;
+                        if (attr & 0x08)
+                            tAddr += 0x2000;
+                        var row = py & 7;
+                        if (attr & 0x40)
+                            row = 7 - row;
+                        lo = vram[tAddr + row * 2];
+                        hi = vram[tAddr + row * 2 + 1];
+                    }
+                    var bit = px & 7;
+                    if (!(attr & 0x20))
+                        bit = 7 - bit;
+                    var ci = (((hi >> bit) & 1) << 1) | ((lo >> bit) & 1);
+                    bgci[x] = ci;
+                    bgpr[x] = attr & 0x80;
+                    fb[base + x] = cgb ? this.bgPalC[((attr & 7) << 2) | ci] : sh.bg[(this.bgp >> (ci << 1)) & 3];
+                }
+                if (usedWin)
+                    this.winLine++;
+            }
+            else {
+                var c = sh.bg[this.bgp & 3];
+                for (var x = 0; x < 160; x++) {
+                    bgci[x] = 0;
+                    bgpr[x] = 0;
+                    fb[base + x] = c;
+                }
+            }
+            if (!(lcdc & 0x02))
+                return;
+            var oam = gb.oam, h = (lcdc & 0x04) ? 16 : 8;
+            var list = this.sprBuf;
+            var n = 0;
+            for (var i = 0; i < 40 && n < 10; i++) {
+                var y = oam[i * 4] - 16;
+                if (ly >= y && ly < y + h)
+                    list[n++] = i;
+            }
+            if (!n)
+                return;
+            if (!cgb) { // priorità DMG: x minore prima, poi indice OAM
+                for (var i = 1; i < n; i++) {
+                    var s = list[i];
+                    var j = i - 1;
+                    while (j >= 0 && oam[list[j] * 4 + 1] > oam[s * 4 + 1]) {
+                        list[j + 1] = list[j];
+                        j--;
+                    }
+                    list[j + 1] = s;
+                }
+            }
+            var taken = this.taken;
+            taken.fill(0);
+            var master = cgb ? (lcdc & 1) : 1;
+            for (var k = 0; k < n; k++) {
+                var s = list[k] * 4;
+                var y = oam[s] - 16, x = oam[s + 1] - 8, attr = oam[s + 3];
+                var tile = oam[s + 2];
+                var row = ly - y;
+                if (attr & 0x40)
+                    row = h - 1 - row;
+                if (h === 16) {
+                    tile &= 0xFE;
+                }
+                var addr = tile * 16 + row * 2;
+                if (cgb && (attr & 0x08))
+                    addr += 0x2000;
+                var lo = vram[addr], hi = vram[addr + 1];
+                for (var p = 0; p < 8; p++) {
+                    var sx = x + p;
+                    if (sx < 0 || sx >= 160 || taken[sx])
+                        continue;
+                    var bit = (attr & 0x20) ? p : 7 - p;
+                    var ci = (((hi >> bit) & 1) << 1) | ((lo >> bit) & 1);
+                    if (!ci)
+                        continue;
+                    taken[sx] = 1;
+                    if (master && bgci[sx] && ((attr & 0x80) || bgpr[sx]))
+                        continue;
+                    if (cgb)
+                        fb[base + sx] = this.objPalC[((attr & 7) << 2) | ci];
+                    else {
+                        var pal = (attr & 0x10) ? this.obp1 : this.obp0;
+                        fb[base + sx] = ((attr & 0x10) ? sh.o1 : sh.o0)[(pal >> (ci << 1)) & 3];
+                    }
+                }
+            }
+        };
+        return PPU;
+    }());
+    // ---------- APU ----------
+    var DUTY = [0x01, 0x81, 0x87, 0x7E];
+    var NOISE_DIV = [8, 16, 32, 48, 64, 80, 96, 112];
+    var WAVE_SHIFT = [4, 0, 1, 2];
+    var APU_MASK = [0x80, 0x3F, 0x00, 0xFF, 0xBF, 0xFF, 0x3F, 0x00, 0xFF, 0xBF, 0x7F, 0xFF, 0x9F, 0xFF, 0xBF, 0xFF, 0xFF, 0x00, 0x00, 0xBF, 0x00, 0x00, 0x70];
+    function mkCh() {
+        return { en: false, dac: false, len: 0, lenEn: false, duty: 2, pos: 0, timer: 0, freq: 0, vol: 0, envInit: 0, envUp: false, envPer: 0, envT: 0,
+            swPer: 0, swNeg: false, swShift: 0, swT: 0, swEn: false, shadow: 0, volCode: 0, lfsr: 0x7FFF, nshift: 0, width7: false, ndiv: 0 };
+    }
+    var APU = /** @class */ (function () {
+        function APU(gb) {
+            this.gb = gb;
+            this.bufSize = 8192;
+            this.bufL = new Float32Array(this.bufSize);
+            this.bufR = new Float32Array(this.bufSize);
+            this.wpos = 0;
+            this.rpos = 0;
+            this.setSampleRate(44100);
+            this.reset();
+        }
+        APU.prototype.setSampleRate = function (sr) { this.sampleRate = sr; this.dps = 4194304 / sr; this.hpf = Math.pow(0.999958, 4194304 / sr); };
+        APU.prototype.reset = function () {
+            this.on = true;
+            this.nr50 = 0x77;
+            this.nr51 = 0xF3;
+            this.regs = new Uint8Array(0x17);
+            this.wave = new Uint8Array(16);
+            for (var i = 0; i < 16; i++)
+                this.wave[i] = (i & 1) ? 0xFF : 0x00;
+            this.c1 = mkCh();
+            this.c2 = mkCh();
+            this.c3 = mkCh();
+            this.c4 = mkCh();
+            this.fsCnt = 0;
+            this.fsStep = 0;
+            this.smpCnt = 0;
+            this.capL = 0;
+            this.capR = 0;
+            this.regs[0x14] = 0x77;
+            this.regs[0x15] = 0xF3;
+        };
+        APU.prototype.read = function (a) {
+            if (a >= 0xFF30)
+                return this.wave[a - 0xFF30];
+            if (a === 0xFF26)
+                return (this.on ? 0x80 : 0) | 0x70 | (this.c1.en ? 1 : 0) | (this.c2.en ? 2 : 0) | (this.c3.en ? 4 : 0) | (this.c4.en ? 8 : 0);
+            var i = a - 0xFF10;
+            if (i < 0 || i >= 0x17)
+                return 0xFF;
+            return this.regs[i] | APU_MASK[i];
+        };
+        APU.prototype.env = function (ch, v) { ch.envInit = v >> 4; ch.envUp = !!(v & 8); ch.envPer = v & 7; ch.dac = (v & 0xF8) !== 0; if (!ch.dac)
+            ch.en = false; };
+        APU.prototype.trigSq = function (ch) {
+            ch.en = ch.dac;
+            if (ch.len === 0)
+                ch.len = 64;
+            ch.timer = (2048 - ch.freq) * 4;
+            ch.vol = ch.envInit;
+            ch.envT = ch.envPer || 8;
+        };
+        APU.prototype.sweepCalc = function () {
+            var c = this.c1;
+            var d = c.shadow >> c.swShift;
+            var nf = c.swNeg ? c.shadow - d : c.shadow + d;
+            if (nf > 2047)
+                c.en = false;
+            return nf;
+        };
+        APU.prototype.write = function (a, v) {
+            if (a >= 0xFF30) {
+                this.wave[a - 0xFF30] = v;
+                return;
+            }
+            if (a === 0xFF26) {
+                var on = !!(v & 0x80);
+                if (this.on && !on) {
+                    this.regs.fill(0);
+                    this.c1 = mkCh();
+                    this.c2 = mkCh();
+                    this.c3 = mkCh();
+                    this.c4 = mkCh();
+                    this.nr50 = 0;
+                    this.nr51 = 0;
+                }
+                if (!this.on && on)
+                    this.fsStep = 0;
+                this.on = on;
+                return;
+            }
+            if (!this.on)
+                return;
+            var i = a - 0xFF10;
+            if (i < 0 || i >= 0x17)
+                return;
+            this.regs[i] = v;
+            var c1 = this.c1, c2 = this.c2, c3 = this.c3, c4 = this.c4;
+            switch (a) {
+                case 0xFF10:
+                    c1.swPer = (v >> 4) & 7;
+                    c1.swNeg = !!(v & 8);
+                    c1.swShift = v & 7;
+                    break;
+                case 0xFF11:
+                    c1.duty = v >> 6;
+                    c1.len = 64 - (v & 63);
+                    break;
+                case 0xFF12:
+                    this.env(c1, v);
+                    break;
+                case 0xFF13:
+                    c1.freq = (c1.freq & 0x700) | v;
+                    break;
+                case 0xFF14:
+                    c1.freq = (c1.freq & 0xFF) | ((v & 7) << 8);
+                    c1.lenEn = !!(v & 0x40);
+                    if (v & 0x80) {
+                        this.trigSq(c1);
+                        c1.shadow = c1.freq;
+                        c1.swT = c1.swPer || 8;
+                        c1.swEn = c1.swPer > 0 || c1.swShift > 0;
+                        if (c1.swShift)
+                            this.sweepCalc();
+                    }
+                    break;
+                case 0xFF16:
+                    c2.duty = v >> 6;
+                    c2.len = 64 - (v & 63);
+                    break;
+                case 0xFF17:
+                    this.env(c2, v);
+                    break;
+                case 0xFF18:
+                    c2.freq = (c2.freq & 0x700) | v;
+                    break;
+                case 0xFF19:
+                    c2.freq = (c2.freq & 0xFF) | ((v & 7) << 8);
+                    c2.lenEn = !!(v & 0x40);
+                    if (v & 0x80)
+                        this.trigSq(c2);
+                    break;
+                case 0xFF1A:
+                    c3.dac = !!(v & 0x80);
+                    if (!c3.dac)
+                        c3.en = false;
+                    break;
+                case 0xFF1B:
+                    c3.len = 256 - v;
+                    break;
+                case 0xFF1C:
+                    c3.volCode = (v >> 5) & 3;
+                    break;
+                case 0xFF1D:
+                    c3.freq = (c3.freq & 0x700) | v;
+                    break;
+                case 0xFF1E:
+                    c3.freq = (c3.freq & 0xFF) | ((v & 7) << 8);
+                    c3.lenEn = !!(v & 0x40);
+                    if (v & 0x80) {
+                        c3.en = c3.dac;
+                        if (c3.len === 0)
+                            c3.len = 256;
+                        c3.timer = (2048 - c3.freq) * 2;
+                        c3.pos = 0;
+                    }
+                    break;
+                case 0xFF20:
+                    c4.len = 64 - (v & 63);
+                    break;
+                case 0xFF21:
+                    this.env(c4, v);
+                    break;
+                case 0xFF22:
+                    c4.nshift = v >> 4;
+                    c4.width7 = !!(v & 8);
+                    c4.ndiv = v & 7;
+                    break;
+                case 0xFF23:
+                    c4.lenEn = !!(v & 0x40);
+                    if (v & 0x80) {
+                        c4.en = c4.dac;
+                        if (c4.len === 0)
+                            c4.len = 64;
+                        c4.lfsr = 0x7FFF;
+                        c4.timer = NOISE_DIV[c4.ndiv] << c4.nshift;
+                        c4.vol = c4.envInit;
+                        c4.envT = c4.envPer || 8;
+                    }
+                    break;
+                case 0xFF24:
+                    this.nr50 = v;
+                    break;
+                case 0xFF25:
+                    this.nr51 = v;
+                    break;
+            }
+        };
+        APU.prototype.lenStep = function (ch) { if (ch.lenEn && ch.len > 0) {
+            if (--ch.len === 0)
+                ch.en = false;
+        } };
+        APU.prototype.envStep = function (ch) {
+            if (!ch.envPer)
+                return;
+            if (--ch.envT <= 0) {
+                ch.envT = ch.envPer;
+                if (ch.envUp) {
+                    if (ch.vol < 15)
+                        ch.vol++;
+                }
+                else if (ch.vol > 0)
+                    ch.vol--;
+            }
+        };
+        APU.prototype.frameStep = function () {
+            var s = this.fsStep;
+            this.fsStep = (s + 1) & 7;
+            if (!(s & 1)) {
+                this.lenStep(this.c1);
+                this.lenStep(this.c2);
+                this.lenStep(this.c3);
+                this.lenStep(this.c4);
+            }
+            if (s === 2 || s === 6) {
+                var c = this.c1;
+                if (--c.swT <= 0) {
+                    c.swT = c.swPer || 8;
+                    if (c.swEn && c.swPer) {
+                        var nf = this.sweepCalc();
+                        if (nf <= 2047 && c.swShift) {
+                            c.freq = nf;
+                            c.shadow = nf;
+                            this.sweepCalc();
+                        }
+                    }
+                }
+            }
+            if (s === 7) {
+                this.envStep(this.c1);
+                this.envStep(this.c2);
+                this.envStep(this.c4);
+            }
+        };
+        APU.prototype.tick = function (dots) {
+            this.fsCnt += dots;
+            while (this.fsCnt >= 8192) {
+                this.fsCnt -= 8192;
+                if (this.on)
+                    this.frameStep();
+            }
+            this.smpCnt += dots;
+            var dps = this.dps;
+            while (this.smpCnt >= dps) {
+                this.smpCnt -= dps;
+                this.sample(dps);
+            }
+        };
+        APU.prototype.sample = function (d) {
+            var l = 0, r = 0;
+            if (this.on) {
+                var c1 = this.c1, c2 = this.c2, c3 = this.c3, c4 = this.c4;
+                var o1 = 0, o2 = 0, o3 = 0, o4 = 0, per = void 0;
+                if (c1.en) {
+                    per = (2048 - c1.freq) * 4;
+                    c1.timer -= d;
+                    while (c1.timer <= 0) {
+                        c1.timer += per;
+                        c1.pos = (c1.pos + 1) & 7;
+                    }
+                    o1 = ((DUTY[c1.duty] >> (7 - c1.pos)) & 1) ? c1.vol : 0;
+                }
+                if (c2.en) {
+                    per = (2048 - c2.freq) * 4;
+                    c2.timer -= d;
+                    while (c2.timer <= 0) {
+                        c2.timer += per;
+                        c2.pos = (c2.pos + 1) & 7;
+                    }
+                    o2 = ((DUTY[c2.duty] >> (7 - c2.pos)) & 1) ? c2.vol : 0;
+                }
+                if (c3.en) {
+                    per = (2048 - c3.freq) * 2;
+                    c3.timer -= d;
+                    while (c3.timer <= 0) {
+                        c3.timer += per;
+                        c3.pos = (c3.pos + 1) & 31;
+                    }
+                    var b = this.wave[c3.pos >> 1];
+                    o3 = ((c3.pos & 1) ? (b & 0x0F) : (b >> 4)) >> WAVE_SHIFT[c3.volCode];
+                }
+                if (c4.en) {
+                    if (c4.nshift < 14) {
+                        per = NOISE_DIV[c4.ndiv] << c4.nshift;
+                        c4.timer -= d;
+                        while (c4.timer <= 0) {
+                            c4.timer += per;
+                            var x = (c4.lfsr ^ (c4.lfsr >> 1)) & 1;
+                            c4.lfsr = (c4.lfsr >> 1) | (x << 14);
+                            if (c4.width7)
+                                c4.lfsr = (c4.lfsr & ~0x40) | (x << 6);
+                        }
+                    }
+                    o4 = (c4.lfsr & 1) ? 0 : c4.vol;
+                }
+                var m = this.nr51;
+                if (m & 0x10)
+                    l += o1;
+                if (m & 0x20)
+                    l += o2;
+                if (m & 0x40)
+                    l += o3;
+                if (m & 0x80)
+                    l += o4;
+                if (m & 0x01)
+                    r += o1;
+                if (m & 0x02)
+                    r += o2;
+                if (m & 0x04)
+                    r += o3;
+                if (m & 0x08)
+                    r += o4;
+                l = l / 60 * ((((this.nr50 >> 4) & 7) + 1) / 8);
+                r = r / 60 * (((this.nr50 & 7) + 1) / 8);
+            }
+            var ol = l - this.capL;
+            this.capL = l - ol * this.hpf;
+            var or = r - this.capR;
+            this.capR = r - or * this.hpf;
+            var nw = (this.wpos + 1) % this.bufSize;
+            if (nw === this.rpos)
+                return; // buffer pieno
+            this.bufL[this.wpos] = ol;
+            this.bufR[this.wpos] = or;
+            this.wpos = nw;
+        };
+        APU.prototype.available = function () { return (this.wpos - this.rpos + this.bufSize) % this.bufSize; };
+        return APU;
+    }());
+    // ---------- Timer ----------
+    var TAC_SHIFT = [10, 4, 6, 8];
+    var Timer = /** @class */ (function () {
+        function Timer(gb) {
+            this.gb = gb;
+            this.reset();
+        }
+        Timer.prototype.reset = function () { this.div = 0xABCC; this.tima = 0; this.tma = 0; this.tac = 0; };
+        Timer.prototype.tick = function (c) {
+            var old = this.div, nw = old + c;
+            this.div = nw & 0xFFFF;
+            if (this.tac & 4) {
+                var sh = TAC_SHIFT[this.tac & 3];
+                var n = (nw >> sh) - (old >> sh);
+                while (n-- > 0) {
+                    if (++this.tima > 0xFF) {
+                        this.tima = this.tma;
+                        this.gb.iflag |= 4;
+                    }
+                }
+            }
+        };
+        return Timer;
+    }());
+    // ---------- Snapshot generico per i salvataggi di stato ----------
+    function snap(o, skip) {
+        var out = {};
+        for (var _i = 0, _a = Object.keys(o); _i < _a.length; _i++) {
+            var k = _a[_i];
+            if (skip && skip.indexOf(k) >= 0)
+                continue;
+            var v = o[k];
+            var t = typeof v;
+            if (t === 'number' || t === 'boolean' || t === 'string' || v === null)
+                out[k] = v;
+            else if (ArrayBuffer.isView(v))
+                out[k] = v.slice();
+            else if (Array.isArray(v))
+                out[k] = v.slice();
+            else if (t === 'object' && v.constructor === Object)
+                out[k] = snap(v);
+        }
+        return out;
+    }
+    function restore(o, s) {
+        for (var _i = 0, _a = Object.keys(s); _i < _a.length; _i++) {
+            var k = _a[_i];
+            var v = s[k], cur = o[k];
+            if (ArrayBuffer.isView(cur) && ArrayBuffer.isView(v) && cur.length === v.length)
+                cur.set(v);
+            else if (ArrayBuffer.isView(v))
+                o[k] = v.slice();
+            else if (cur && typeof cur === 'object' && !ArrayBuffer.isView(cur) && !Array.isArray(cur) && v && typeof v === 'object' && !Array.isArray(v))
+                restore(cur, v);
+            else
+                o[k] = Array.isArray(v) ? v.slice() : v;
+        }
+    }
+    // ---------- Sistema ----------
+    var GameBoy = /** @class */ (function () {
+        function GameBoy() {
+            this.cgb = false;
+            this.cpu = new CPU(this);
+            this.ppu = new PPU(this);
+            this.apu = new APU(this);
+            this.timer = new Timer(this);
+            this.vram = new Uint8Array(0x4000);
+            this.wram = new Uint8Array(0x8000);
+            this.oam = new Uint8Array(0xA0);
+            this.hram = new Uint8Array(0x7F);
+            this.keys = 0;
+            this.cart = null;
+        }
+        GameBoy.prototype.load = function (data, opts) {
+            opts = opts || {};
+            this.cart = new Cartridge(data);
+            this.cgb = !opts.forceDmg && !!(this.cart.cgbFlag & 0x80);
+            this.reset();
+        };
+        GameBoy.prototype.reset = function () {
+            this.vram.fill(0);
+            this.wram.fill(0);
+            this.oam.fill(0);
+            this.hram.fill(0);
+            this.ie = 0;
+            this.iflag = 0x01;
+            this.joySel = 0x30;
+            this.sb = 0;
+            this.sc = 0;
+            this.serialCnt = 0;
+            this.vbank = 0;
+            this.wbank = 1;
+            this.doubleSpeed = false;
+            this.key1 = 0;
+            this.dmaReg = 0xFF;
+            this.hdmaSrc = 0;
+            this.hdmaDst = 0;
+            this.hdmaLen = 0x7F;
+            this.hdmaActive = false;
+            this.cart.reset();
+            this.cpu.reset(this.cgb);
+            this.ppu.reset();
+            this.apu.reset();
+            this.timer.reset();
+            this.frames = 0;
+        };
+        GameBoy.prototype.stop = function () {
+            if (this.cgb && (this.key1 & 1)) {
+                this.doubleSpeed = !this.doubleSpeed;
+                this.key1 = 0;
+            }
+            this.timer.div = 0;
+        };
+        GameBoy.prototype.setKeys = function (mask) {
+            if (mask & ~this.keys)
+                this.iflag |= 0x10;
+            this.keys = mask;
+        };
+        GameBoy.prototype.rb = function (a) {
+            if (a < 0x8000)
+                return this.cart.readRom(a);
+            if (a < 0xA000)
+                return this.vram[(this.vbank << 13) + a - 0x8000];
+            if (a < 0xC000)
+                return this.cart.readRam(a);
+            if (a < 0xD000)
+                return this.wram[a - 0xC000];
+            if (a < 0xE000)
+                return this.wram[(this.wbank << 12) + a - 0xD000];
+            if (a < 0xFE00)
+                return this.rb(a - 0x2000);
+            if (a < 0xFEA0)
+                return this.oam[a - 0xFE00];
+            if (a < 0xFF00)
+                return 0xFF;
+            if (a < 0xFF80)
+                return this.readIO(a);
+            if (a < 0xFFFF)
+                return this.hram[a - 0xFF80];
+            return this.ie;
+        };
+        GameBoy.prototype.wb = function (a, v) {
+            if (a < 0x8000) {
+                this.cart.writeRom(a, v);
+                return;
+            }
+            if (a < 0xA000) {
+                this.vram[(this.vbank << 13) + a - 0x8000] = v;
+                return;
+            }
+            if (a < 0xC000) {
+                this.cart.writeRam(a, v);
+                return;
+            }
+            if (a < 0xD000) {
+                this.wram[a - 0xC000] = v;
+                return;
+            }
+            if (a < 0xE000) {
+                this.wram[(this.wbank << 12) + a - 0xD000] = v;
+                return;
+            }
+            if (a < 0xFE00) {
+                this.wb(a - 0x2000, v);
+                return;
+            }
+            if (a < 0xFEA0) {
+                this.oam[a - 0xFE00] = v;
+                return;
+            }
+            if (a < 0xFF00)
+                return;
+            if (a < 0xFF80) {
+                this.writeIO(a, v);
+                return;
+            }
+            if (a < 0xFFFF) {
+                this.hram[a - 0xFF80] = v;
+                return;
+            }
+            this.ie = v;
+        };
+        GameBoy.prototype.readIO = function (a) {
+            if (a >= 0xFF10 && a < 0xFF40)
+                return this.apu.read(a);
+            if (a >= 0xFF40 && a <= 0xFF4B && a !== 0xFF46)
+                return this.ppu.read(a);
+            if (a >= 0xFF68 && a <= 0xFF6B)
+                return this.ppu.read(a);
+            switch (a) {
+                case 0xFF00: {
+                    var low = 0x0F;
+                    if (!(this.joySel & 0x10))
+                        low &= ~(this.keys & 0x0F);
+                    if (!(this.joySel & 0x20))
+                        low &= ~((this.keys >> 4) & 0x0F);
+                    return 0xC0 | this.joySel | low;
+                }
+                case 0xFF01: return this.sb;
+                case 0xFF02: return this.sc | (this.cgb ? 0x7C : 0x7E);
+                case 0xFF04: return this.timer.div >> 8;
+                case 0xFF05: return this.timer.tima;
+                case 0xFF06: return this.timer.tma;
+                case 0xFF07: return this.timer.tac | 0xF8;
+                case 0xFF0F: return this.iflag | 0xE0;
+                case 0xFF46: return this.dmaReg;
+                case 0xFF4D: return this.cgb ? ((this.doubleSpeed ? 0x80 : 0) | 0x7E | (this.key1 & 1)) : 0xFF;
+                case 0xFF4F: return this.cgb ? (0xFE | this.vbank) : 0xFF;
+                case 0xFF55: return this.cgb ? (this.hdmaActive ? this.hdmaLen : (0x80 | this.hdmaLen)) : 0xFF;
+                case 0xFF70: return this.cgb ? (0xF8 | this.wbank) : 0xFF;
+            }
+            return 0xFF;
+        };
+        GameBoy.prototype.writeIO = function (a, v) {
+            if (a >= 0xFF10 && a < 0xFF40) {
+                this.apu.write(a, v);
+                return;
+            }
+            if (a >= 0xFF40 && a <= 0xFF4B && a !== 0xFF46) {
+                this.ppu.write(a, v);
+                return;
+            }
+            if (a >= 0xFF68 && a <= 0xFF6B) {
+                if (this.cgb)
+                    this.ppu.write(a, v);
+                return;
+            }
+            switch (a) {
+                case 0xFF00:
+                    this.joySel = v & 0x30;
+                    break;
+                case 0xFF01:
+                    this.sb = v;
+                    break;
+                case 0xFF02:
+                    this.sc = v & 0x83;
+                    if ((v & 0x81) === 0x81)
+                        this.serialCnt = 4096;
+                    break;
+                case 0xFF04:
+                    this.timer.div = 0;
+                    break;
+                case 0xFF05:
+                    this.timer.tima = v;
+                    break;
+                case 0xFF06:
+                    this.timer.tma = v;
+                    break;
+                case 0xFF07:
+                    this.timer.tac = v & 7;
+                    break;
+                case 0xFF0F:
+                    this.iflag = v & 0x1F;
+                    break;
+                case 0xFF46: {
+                    this.dmaReg = v;
+                    var src = v << 8;
+                    for (var i = 0; i < 0xA0; i++)
+                        this.oam[i] = this.rb(src + i);
+                    break;
+                }
+                case 0xFF4D:
+                    if (this.cgb)
+                        this.key1 = v & 1;
+                    break;
+                case 0xFF4F:
+                    if (this.cgb)
+                        this.vbank = v & 1;
+                    break;
+                case 0xFF51:
+                    this.hdmaSrc = (this.hdmaSrc & 0x00FF) | (v << 8);
+                    break;
+                case 0xFF52:
+                    this.hdmaSrc = (this.hdmaSrc & 0xFF00) | (v & 0xF0);
+                    break;
+                case 0xFF53:
+                    this.hdmaDst = (this.hdmaDst & 0x00FF) | ((v & 0x1F) << 8);
+                    break;
+                case 0xFF54:
+                    this.hdmaDst = (this.hdmaDst & 0xFF00) | (v & 0xF0);
+                    break;
+                case 0xFF55:
+                    if (!this.cgb)
+                        break;
+                    if (this.hdmaActive && !(v & 0x80)) {
+                        this.hdmaActive = false;
+                        break;
+                    }
+                    this.hdmaLen = v & 0x7F;
+                    if (v & 0x80) {
+                        this.hdmaActive = true;
+                    }
+                    else {
+                        for (var n = this.hdmaLen + 1; n > 0; n--)
+                            this.hdmaBlock();
+                        this.hdmaLen = 0x7F;
+                        this.hdmaActive = false;
+                    }
+                    break;
+                case 0xFF70:
+                    if (this.cgb)
+                        this.wbank = (v & 7) || 1;
+                    break;
+            }
+        };
+        GameBoy.prototype.hdmaBlock = function () {
+            for (var i = 0; i < 16; i++) {
+                this.vram[(this.vbank << 13) + ((this.hdmaDst + i) & 0x1FFF)] = this.rb((this.hdmaSrc + i) & 0xFFFF);
+            }
+            this.hdmaSrc = (this.hdmaSrc + 16) & 0xFFFF;
+            this.hdmaDst = (this.hdmaDst + 16) & 0x1FFF;
+        };
+        GameBoy.prototype.hblankDma = function () {
+            if (!this.hdmaActive)
+                return;
+            this.hdmaBlock();
+            if (this.hdmaLen === 0) {
+                this.hdmaLen = 0x7F;
+                this.hdmaActive = false;
+            }
+            else
+                this.hdmaLen--;
+        };
+        GameBoy.prototype.runFrame = function () {
+            var cpu = this.cpu, ppu = this.ppu, apu = this.apu, timer = this.timer;
+            ppu.frameReady = false;
+            var guard = 0;
+            while (!ppu.frameReady && guard++ < 150000) {
+                var c = cpu.step();
+                timer.tick(c);
+                var d = this.doubleSpeed ? (c >> 1) : c;
+                ppu.tick(d);
+                apu.tick(d);
+                if (this.serialCnt > 0) {
+                    this.serialCnt -= d;
+                    if (this.serialCnt <= 0) {
+                        this.sb = 0xFF;
+                        this.sc &= 0x7F;
+                        this.iflag |= 8;
+                    }
+                }
+            }
+            this.frames++;
+        };
+        GameBoy.prototype.saveState = function () {
+            return {
+                v: 1, cgb: this.cgb,
+                sys: snap(this, ['cart', 'cpu', 'ppu', 'apu', 'timer']),
+                cpu: snap(this.cpu), ppu: snap(this.ppu, ['fb8', 'shades', 'bgci', 'bgpr', 'taken', 'sprBuf']),
+                apu: snap(this.apu, ['bufL', 'bufR', 'wpos', 'rpos', 'sampleRate', 'dps', 'hpf', 'bufSize']),
+                timer: snap(this.timer), cart: snap(this.cart, ['rom'])
+            };
+        };
+        GameBoy.prototype.loadState = function (s) {
+            if (!s || s.v !== 1)
+                throw new Error('Stato non valido');
+            this.cgb = s.cgb;
+            restore(this, s.sys);
+            restore(this.cpu, s.cpu);
+            restore(this.ppu, s.ppu);
+            restore(this.apu, s.apu);
+            restore(this.timer, s.timer);
+            restore(this.cart, s.cart);
+            this.cart.update();
+        };
+        return GameBoy;
+    }());
+    var api = { GameBoy: GameBoy, Cartridge: Cartridge, PPU: PPU };
+    if (typeof module !== 'undefined' && module.exports)
+        module.exports = api;
+    else
+        root.NovaGB = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (this && this.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+    return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+(function () {
+    'use strict';
+    var _this = this;
+    var GameBoy = window.NovaGB.GameBoy;
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+    var K = { RIGHT: 1, LEFT: 2, UP: 4, DOWN: 8, A: 16, B: 32, SELECT: 64, START: 128, L: 256, R: 512 };
+    var FRAME_MS = 1000 / 59.7275;
+    var DEMO_B64 = '/////////////////////////////////////////////////////////////////////////////////////9n//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wDDUAH///////////////////////////////////////////////////////////////9HQU1FUEhPTkUAAAAAAAAAAAAAAAAAATMAH///8zH+//BE/pA4+q/gQCEAgBFxAgFQARoiEwt4sSD4IQCYAQAEryILeLEg+SEA/gagryIFIPshZZgRRALNPAIhp5gRTgLNPAIhQ5kRUwLNPAIhY5kRXQLNPAIho5kRZwLNPAIhAP42ZCM2WCM2FCM2AD7k4EfgSD6A4CY+d+AkPv/gJT6T4EA+AeD/r+CA+3YAPiDgAPAA8AAv5g9Hy0AoBCEB/jTLSCgEIQH+NctQKAQhAP41y1goBCEA/jQ+EOAA8ADwAC/mD0fwgE944IB5L6DLRygUPgDgED6A4BE+8+ASPoPgEz6H4BTD3gEa/v/IIhMY+AcBCgUNDgwLBf8EBQoM/woRDBIIAAMMC/8JBQAGDwUDAwX/AQATABARDAsM/wAAAAAAAAAAAAAAAAAAAAA4OGxsxsbGxv7+xsbGxgAA/PzGxsbG/PzGxsbG/PwAAHx8xsbAwMDAwMDGxnx8AAD4+MzMxsbGxsbGzMz4+AAA/v7AwMDA/PzAwMDA/v4AAP7+wMDAwPz8wMDAwMDAAAB8fMbGwMDe3sbGxsZ+fgAA/PwwMDAwMDAwMDAw/PwAAMDAwMDAwMDAwMDAwP7+AADGxu7u/v7W1sbGxsbGxgAAxsbm5vb23t7OzsbGxsYAAHx8xsbGxsbGxsbGxnx8AAD8/MbGxsb8/MDAwMDAwAAAxsbGxsbG/v7GxsbGxsYAAPz8xsbGxvz82NjMzMbGAAB8fMbGwMB8fAMDxsZ8fAAAxsbGxsbGxsbGxsbGfHwAAMbGxsbGxsbGbGw4OBAQAAAAAAAA/PwAAPz8AAAAAAAAPDx+Qs+x36H/gf+BfkI8PA==';
+    var PALETTES = [
+        { id: 'dmg', name: 'Verde classico', bg: [0xE0F8D0, 0x88C070, 0x346856, 0x081820] },
+        { id: 'pocket', name: 'Pocket', bg: [0xC4CFA1, 0x8B956D, 0x4D533C, 0x1F1F1F] },
+        { id: 'gray', name: 'Scala di grigi', bg: [0xFFFFFF, 0xAAAAAA, 0x555555, 0x000000] },
+        { id: 'amber', name: 'Ambra', bg: [0xFFE9C5, 0xE0A25A, 0x9C5534, 0x2E1A20] },
+        { id: 'gbc', name: 'Colori GBC', bg: [0xFFFFFF, 0x63A5FF, 0x0000FF, 0x000000], o0: [0xFFFFFF, 0xFF8484, 0x943A3A, 0x000000], o1: [0xFFFFFF, 0x63A5FF, 0x0000FF, 0x000000] },
+        { id: 'night', name: 'Notte', bg: [0x2B2D42, 0x6B6F9C, 0xA9B4F0, 0xF2F4FF] }
+    ];
+    var BODIES = {
+        black: { name: 'Nero', body: '#0b0b0d', ink: '#e8e8ee', pill: 'rgba(255,255,255,.1)', bezel: '#000000', bw: 0, dark: true },
+        light: { name: 'Grigio chiaro', body: '#cfd0d3', ink: '#1d1d21', pill: 'rgba(0,0,0,.09)', bezel: '#27282c', bw: 10, dark: false },
+        anthracite: { name: 'Antracite', body: '#36373b', ink: '#ececf0', pill: 'rgba(255,255,255,.1)', bezel: '#18181b', bw: 10, dark: true }
+    };
+    var BTNS = { white: { btn: '#f3f3f5', ink: '#1c1c20', press: '#c9c9d0' }, black: { btn: '#111113', ink: '#f3f3f5', press: '#3b3b42' } };
+    var BTN_NAMES = [['UP', 'Su'], ['DOWN', 'Giù'], ['LEFT', 'Sinistra'], ['RIGHT', 'Destra'], ['A', 'A'], ['B', 'B'], ['START', 'Start'], ['SELECT', 'Select'], ['L', 'L (GBA)'], ['R', 'R (GBA)'], ['FF', 'Avanti veloce'], ['MENU', 'Menu']];
+    var DEFAULT_KEYS = { UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', A: 'KeyX', B: 'KeyZ', START: 'Enter', SELECT: 'ShiftRight', L: 'KeyA', R: 'KeyS', FF: 'Space', MENU: 'Escape' };
+    // ---------- Impostazioni ----------
+    var settings = (function () {
+        var def = { palette: 'dmg', filter: 'pixel', volume: 0.8, fps: false, haptics: true, opacity: 0.9, ffSpeed: 3, touch: 'auto', body: 'black', btnColor: 'auto', hideOnPad: true, keys: Object.assign({}, DEFAULT_KEYS) };
+        try {
+            var s = JSON.parse(localStorage.getItem('gamephone.settings') || '{}');
+            var out = Object.assign({}, def, s);
+            out.keys = Object.assign({}, DEFAULT_KEYS, s.keys || {});
+            return out;
+        }
+        catch (e) {
+            return def;
+        }
+    })();
+    function saveSettings() { try {
+        localStorage.setItem('gamephone.settings', JSON.stringify(settings));
+    }
+    catch (e) { } }
+    // ---------- Archivio (IndexedDB con ripiego in memoria) ----------
+    var Store = (function () {
+        var STORES = ['games', 'romdata', 'saves', 'states'];
+        var db = null;
+        var mem = {};
+        STORES.forEach(function (s) { return mem[s] = new Map(); });
+        function getAll(os, range) {
+            if (os.getAll)
+                return req(range ? os.getAll(range) : os.getAll());
+            return new Promise(function (res, rej) {
+                var out = [];
+                var c = range ? os.openCursor(range) : os.openCursor();
+                c.onsuccess = function () { var cur = c.result; if (cur) {
+                    out.push(cur.value);
+                    cur.continue();
+                }
+                else
+                    res(out); };
+                c.onerror = function () { return rej(c.error); };
+            });
+        }
+        function req(r) { return new Promise(function (res, rej) { r.onsuccess = function () { return res(r.result); }; r.onerror = function () { return rej(r.error); }; }); }
+        var api = {
+            persistent: false,
+            open: function () {
+                return new Promise(function (res) {
+                    try {
+                        var r_1 = indexedDB.open('gamephone', 1);
+                        r_1.onupgradeneeded = function () { var d = r_1.result; STORES.forEach(function (s) { if (!d.objectStoreNames.contains(s))
+                            d.createObjectStore(s, { keyPath: 'id' }); }); };
+                        r_1.onsuccess = function () { db = r_1.result; api.persistent = true; res(); };
+                        r_1.onerror = function () { return res(); };
+                        r_1.onblocked = function () { return res(); };
+                    }
+                    catch (e) {
+                        res();
+                    }
+                });
+            },
+            get: function (s, k) {
+                return __awaiter(this, void 0, void 0, function () { var e_1; return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0:
+                            if (!db)
+                                return [2 /*return*/, mem[s].get(k)];
+                            _a.label = 1;
+                        case 1:
+                            _a.trys.push([1, 3, , 4]);
+                            return [4 /*yield*/, req(db.transaction(s).objectStore(s).get(k))];
+                        case 2: return [2 /*return*/, _a.sent()];
+                        case 3:
+                            e_1 = _a.sent();
+                            return [2 /*return*/, mem[s].get(k)];
+                        case 4: return [2 /*return*/];
+                    }
+                }); });
+            },
+            put: function (s, v) {
+                return __awaiter(this, void 0, void 0, function () { var e_2; return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0:
+                            if (!db) {
+                                mem[s].set(v.id, v);
+                                return [2 /*return*/];
+                            }
+                            _a.label = 1;
+                        case 1:
+                            _a.trys.push([1, 3, , 4]);
+                            return [4 /*yield*/, req(db.transaction(s, 'readwrite').objectStore(s).put(v))];
+                        case 2:
+                            _a.sent();
+                            return [3 /*break*/, 4];
+                        case 3:
+                            e_2 = _a.sent();
+                            mem[s].set(v.id, v);
+                            return [3 /*break*/, 4];
+                        case 4: return [2 /*return*/];
+                    }
+                }); });
+            },
+            del: function (s, k) {
+                return __awaiter(this, void 0, void 0, function () { var e_3; return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0:
+                            mem[s].delete(k);
+                            if (!db)
+                                return [2 /*return*/];
+                            _a.label = 1;
+                        case 1:
+                            _a.trys.push([1, 3, , 4]);
+                            return [4 /*yield*/, req(db.transaction(s, 'readwrite').objectStore(s).delete(k))];
+                        case 2:
+                            _a.sent();
+                            return [3 /*break*/, 4];
+                        case 3:
+                            e_3 = _a.sent();
+                            return [3 /*break*/, 4];
+                        case 4: return [2 /*return*/];
+                    }
+                }); });
+            },
+            all: function (s) {
+                return __awaiter(this, void 0, void 0, function () { var e_4; return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0:
+                            if (!db)
+                                return [2 /*return*/, Array.from(mem[s].values())];
+                            _a.label = 1;
+                        case 1:
+                            _a.trys.push([1, 3, , 4]);
+                            return [4 /*yield*/, getAll(db.transaction(s).objectStore(s))];
+                        case 2: return [2 /*return*/, _a.sent()];
+                        case 3:
+                            e_4 = _a.sent();
+                            return [2 /*return*/, Array.from(mem[s].values())];
+                        case 4: return [2 /*return*/];
+                    }
+                }); });
+            },
+            prefix: function (s, p) {
+                return __awaiter(this, void 0, void 0, function () {
+                    var e_5;
+                    return __generator(this, function (_a) {
+                        switch (_a.label) {
+                            case 0:
+                                if (!db)
+                                    return [2 /*return*/, Array.from(mem[s].values()).filter(function (v) { return v.id.indexOf(p) === 0; })];
+                                _a.label = 1;
+                            case 1:
+                                _a.trys.push([1, 3, , 4]);
+                                return [4 /*yield*/, getAll(db.transaction(s).objectStore(s), IDBKeyRange.bound(p, p + '\uffff'))];
+                            case 2: return [2 /*return*/, _a.sent()];
+                            case 3:
+                                e_5 = _a.sent();
+                                return [2 /*return*/, []];
+                            case 4: return [2 /*return*/];
+                        }
+                    });
+                });
+            },
+            clear: function () {
+                return __awaiter(this, void 0, void 0, function () { var _i, STORES_1, s, e_6; return __generator(this, function (_a) {
+                    switch (_a.label) {
+                        case 0:
+                            STORES.forEach(function (s) { return mem[s].clear(); });
+                            if (!db)
+                                return [2 /*return*/];
+                            _i = 0, STORES_1 = STORES;
+                            _a.label = 1;
+                        case 1:
+                            if (!(_i < STORES_1.length)) return [3 /*break*/, 6];
+                            s = STORES_1[_i];
+                            _a.label = 2;
+                        case 2:
+                            _a.trys.push([2, 4, , 5]);
+                            return [4 /*yield*/, req(db.transaction(s, 'readwrite').objectStore(s).clear())];
+                        case 3:
+                            _a.sent();
+                            return [3 /*break*/, 5];
+                        case 4:
+                            e_6 = _a.sent();
+                            return [3 /*break*/, 5];
+                        case 5:
+                            _i++;
+                            return [3 /*break*/, 1];
+                        case 6: return [2 /*return*/];
+                    }
+                }); });
+            }
+        };
+        return api;
+    })();
+    // ---------- Utilità ----------
+    function hashBytes(u8) {
+        var h1 = 0x811c9dc5, h2 = 0x01000193 ^ u8.length;
+        for (var i = 0; i < u8.length; i++) {
+            h1 = Math.imul(h1 ^ u8[i], 16777619);
+            if ((i & 7) === 0)
+                h2 = Math.imul(h2 ^ u8[i], 2246822519);
+        }
+        return ((h1 >>> 0).toString(16) + (h2 >>> 0).toString(16)).padStart(16, '0');
+    }
+    function hueOf(s) { var h = 0; for (var i = 0; i < s.length; i++)
+        h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function ago(t) {
+        if (!t)
+            return 'Mai giocato';
+        var d = (Date.now() - t) / 1000;
+        if (d < 60)
+            return 'Proprio ora';
+        if (d < 3600)
+            return Math.floor(d / 60) + ' min fa';
+        if (d < 86400)
+            return Math.floor(d / 3600) + ' h fa';
+        if (d < 86400 * 7)
+            return Math.floor(d / 86400) + ' g fa';
+        return new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    }
+    function readFile(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { return res(new Uint8Array(r.result)); }; r.onerror = function () { return rej(r.error); }; r.readAsArrayBuffer(f); }); }
+    function b64ToBytes(b) { var s = atob(b); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++)
+        u[i] = s.charCodeAt(i); return u; }
+    var toastT = 0;
+    function toast(msg, ms) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { return t.classList.remove('show'); }, ms || 2200); }
+    function cleanName(n) { return n.replace(/\.(gba|gbc?|cgb|zip)$/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[].*?[\)\]]/g, '').trim() || n; }
+    // ---------- ZIP ----------
+    function unzip(u8) {
+        return __awaiter(this, void 0, void 0, function () {
+            var dv, eocd, i, count, p, out, n, method, csize, nlen, xlen, clen, lho, name, nb, q, start, comp, data, ds, buf;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                        eocd = -1;
+                        for (i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--)
+                            if (dv.getUint32(i, true) === 0x06054b50) {
+                                eocd = i;
+                                break;
+                            }
+                        if (eocd < 0)
+                            throw new Error('ZIP non valido');
+                        count = dv.getUint16(eocd + 10, true);
+                        p = dv.getUint32(eocd + 16, true);
+                        out = [];
+                        n = 0;
+                        _a.label = 1;
+                    case 1:
+                        if (!(n < count)) return [3 /*break*/, 7];
+                        if (dv.getUint32(p, true) !== 0x02014b50)
+                            return [3 /*break*/, 7];
+                        method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+                        nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+                        name = '';
+                        nb = u8.subarray(p + 46, p + 46 + nlen);
+                        try {
+                            name = new TextDecoder().decode(nb);
+                        }
+                        catch (e) {
+                            for (q = 0; q < nb.length; q++)
+                                name += String.fromCharCode(nb[q]);
+                        }
+                        p += 46 + nlen + xlen + clen;
+                        if (!/\.(gba|gbc?|cgb)$/i.test(name))
+                            return [3 /*break*/, 6];
+                        start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+                        comp = u8.subarray(start, start + csize);
+                        data = void 0;
+                        if (!(method === 0)) return [3 /*break*/, 2];
+                        data = comp.slice();
+                        return [3 /*break*/, 5];
+                    case 2:
+                        if (!(method === 8)) return [3 /*break*/, 4];
+                        if (typeof DecompressionStream === 'undefined')
+                            throw new Error('Questo browser non sa aprire i .zip: estrai il file prima');
+                        ds = new DecompressionStream('deflate-raw');
+                        return [4 /*yield*/, new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer()];
+                    case 3:
+                        buf = _a.sent();
+                        data = new Uint8Array(buf);
+                        return [3 /*break*/, 5];
+                    case 4: return [3 /*break*/, 6];
+                    case 5:
+                        out.push({ name: name.split('/').pop(), data: data });
+                        _a.label = 6;
+                    case 6:
+                        n++;
+                        return [3 /*break*/, 1];
+                    case 7: return [2 /*return*/, out];
+                }
+            });
+        });
+    }
+    function filesToRoms(files) {
+        return __awaiter(this, void 0, void 0, function () {
+            var roms, _i, files_1, f, u8, e_7;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        roms = [];
+                        _i = 0, files_1 = files;
+                        _a.label = 1;
+                    case 1:
+                        if (!(_i < files_1.length)) return [3 /*break*/, 9];
+                        f = files_1[_i];
+                        _a.label = 2;
+                    case 2:
+                        _a.trys.push([2, 7, , 8]);
+                        return [4 /*yield*/, readFile(f)];
+                    case 3:
+                        u8 = _a.sent();
+                        if (!(/\.zip$/i.test(f.name) || (u8[0] === 0x50 && u8[1] === 0x4B))) return [3 /*break*/, 5];
+                        return [4 /*yield*/, unzip(u8)];
+                    case 4:
+                        (_a.sent()).forEach(function (r) { return roms.push(r); });
+                        return [3 /*break*/, 6];
+                    case 5:
+                        if (/\.(sav|srm)$/i.test(f.name)) {
+                            toast('Per i .sav: apri il gioco nella libreria e usa “Importa salvataggio”');
+                        }
+                        else
+                            roms.push({ name: f.name, data: u8 });
+                        _a.label = 6;
+                    case 6: return [3 /*break*/, 8];
+                    case 7:
+                        e_7 = _a.sent();
+                        toast(e_7.message || 'File non leggibile');
+                        return [3 /*break*/, 8];
+                    case 8:
+                        _i++;
+                        return [3 /*break*/, 1];
+                    case 9: return [2 /*return*/, roms.filter(function (r) {
+                            if (r.data.length < 0x150) {
+                                toast(r.name + ': non sembra una ROM Game Boy');
+                                return false;
+                            }
+                            return true;
+                        })];
+                }
+            });
+        });
+    }
+    function isGbaRom(r) { return /\.gba$/i.test(r.name || '') || (r.data.length >= 0xC0 && r.data[0xB2] === 0x96 && !(r.data.length >= 0x150 && r.data[0x104] === 0xCE && r.data[0x105] === 0xED)); }
+    function romMeta(r) {
+        if (isGbaRom(r)) {
+            var t = '';
+            for (var a = 0xA0; a < 0xAC; a++) {
+                var c = r.data[a];
+                if (!c)
+                    break;
+                if (c >= 32 && c < 127)
+                    t += String.fromCharCode(c);
+            }
+            return { id: hashBytes(r.data), name: cleanName(r.name), title: t.trim(), system: 'GBA', cgbOnly: false, size: r.data.length, battery: true, added: Date.now(), lastPlayed: 0, thumb: null };
+        }
+        var cart = new window.NovaGB.Cartridge(r.data);
+        var cgbFlag = r.data[0x143];
+        return {
+            id: hashBytes(r.data), name: cleanName(r.name), title: cart.title, system: (cgbFlag & 0x80) ? 'GBC' : 'GB',
+            cgbOnly: cgbFlag === 0xC0, size: r.data.length, battery: cart.battery, added: Date.now(), lastPlayed: 0, thumb: null
+        };
+    }
+    // ---------- Libreria ----------
+    var builtin = null;
+    function addRoms(roms) {
+        return __awaiter(this, void 0, void 0, function () {
+            var added, last, _i, roms_1, r, m, ex;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        added = 0, last = null;
+                        _i = 0, roms_1 = roms;
+                        _a.label = 1;
+                    case 1:
+                        if (!(_i < roms_1.length)) return [3 /*break*/, 6];
+                        r = roms_1[_i];
+                        m = romMeta(r);
+                        return [4 /*yield*/, Store.get('games', m.id)];
+                    case 2:
+                        ex = _a.sent();
+                        if (ex) {
+                            last = ex;
+                            return [3 /*break*/, 5];
+                        }
+                        return [4 /*yield*/, Store.put('romdata', { id: m.id, data: r.data })];
+                    case 3:
+                        _a.sent();
+                        return [4 /*yield*/, Store.put('games', m)];
+                    case 4:
+                        _a.sent();
+                        added++;
+                        last = m;
+                        _a.label = 5;
+                    case 5:
+                        _i++;
+                        return [3 /*break*/, 1];
+                    case 6: return [4 /*yield*/, renderLibrary()];
+                    case 7:
+                        _a.sent();
+                        if (added)
+                            toast(added === 1 ? 'Aggiunto: ' + last.name : added + ' giochi aggiunti');
+                        else if (last)
+                            toast('Già nella libreria');
+                        if (!Store.persistent && added)
+                            toast('Archivio non disponibile: i giochi spariranno ricaricando la pagina', 3500);
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function cardHTML(g) {
+        var h = hueOf(g.name);
+        var art = g.thumb ? '<img src="' + g.thumb + '" alt="">'
+            : '<div class="art" style="background:linear-gradient(145deg,hsl(' + h + ',70%,58%),hsl(' + ((h + 50) % 360) + ',65%,32%))"><b>' + esc(g.name) + '</b></div>';
+        return '<button class="card" data-id="' + g.id + '"><div class="cover">' + art + '<span class="badge">' + g.system + '</span></div>' +
+            '<div class="name">' + esc(g.name) + '</div><div class="meta">' + (g.builtin ? 'Homebrew' : ago(g.lastPlayed)) + '</div></button>';
+    }
+    function renderLibrary() {
+        return __awaiter(this, void 0, void 0, function () {
+            var games, el, data, bt;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, Store.all('games')];
+                    case 1:
+                        games = (_a.sent()).filter(function (g) { return !g.hidden; }).sort(function (a, b) { return (b.lastPlayed || b.added) - (a.lastPlayed || a.added); });
+                        el = $('#lib-games');
+                        if (!games.length) {
+                            el.innerHTML = '<div class="empty"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="6" rx="1"/><path d="M9 15v3M7.5 16.5h3"/><circle cx="15.5" cy="16" r="1"/></svg>' +
+                                '<div class="big">La tua libreria è vuota</div>Aggiungi le tue ROM .gb, .gbc, .gba o .zip, oppure trascinale qui.<br><button class="ibtn primary" id="empty-add">Aggiungi giochi</button></div>';
+                            $('#empty-add').onclick = function () { return $('#file-add').click(); };
+                        }
+                        else {
+                            el.innerHTML = '<div class="section-title" style="margin-top:0">I tuoi giochi · ' + games.length + '</div><div class="grid">' + games.map(cardHTML).join('') + '</div>';
+                        }
+                        $$('.card', el).forEach(function (c) { return c.onclick = function () { return openGameSheet(games.find(function (g) { return g.id === c.dataset.id; })); }; });
+                        if (!builtin) {
+                            data = b64ToBytes(DEMO_B64);
+                            builtin = Object.assign(romMeta({ name: 'Gamephone Demo', data: data }), { builtin: true, data: data });
+                        }
+                        return [4 /*yield*/, Store.get('games', 'builtin:' + builtin.id)];
+                    case 2:
+                        bt = _a.sent();
+                        if (bt && bt.thumb)
+                            builtin.thumb = bt.thumb;
+                        $('#lib-builtin').innerHTML = cardHTML(builtin);
+                        $('#lib-builtin .card').onclick = function () { return openGameSheet(builtin); };
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    // ---------- Sheet ----------
+    var sheetClose = null;
+    function openSheet(html, onClose) {
+        var bd = $('#backdrop'), sh = $('#sheet');
+        sh.innerHTML = '<div class="grab"></div>' + html;
+        sh.scrollTop = 0;
+        bd.classList.remove('hidden');
+        requestAnimationFrame(function () { return requestAnimationFrame(function () { return bd.classList.add('show'); }); });
+        sheetClose = onClose || null;
+        return sh;
+    }
+    function closeSheet(silent) {
+        var bd = $('#backdrop');
+        if (bd.classList.contains('hidden'))
+            return;
+        bd.classList.remove('show');
+        setTimeout(function () { if (!bd.classList.contains('show'))
+            bd.classList.add('hidden'); }, 230);
+        if (!running) {
+            $('#tab-set').classList.remove('on');
+            $('#tab-lib').classList.add('on');
+        }
+        var cb = sheetClose;
+        sheetClose = null;
+        if (cb && !silent)
+            cb();
+    }
+    function sheetOpen() { return !$('#backdrop').classList.contains('hidden') && $('#backdrop').classList.contains('show'); }
+    $('#backdrop').addEventListener('click', function (e) { if (e.target.id === 'backdrop')
+        closeSheet(); });
+    function confirmSheet(title, text, okLabel, onOk, back) {
+        var sh = openSheet('<h2>' + esc(title) + '</h2><div class="sub">' + esc(text) + '</div><div class="row"><button class="big-btn" id="cf-no">Annulla</button><button class="big-btn" style="background:var(--danger);color:#fff" id="cf-ok">' + esc(okLabel) + '</button></div>', back);
+        $('#cf-no', sh).onclick = function () { return closeSheet(); };
+        $('#cf-ok', sh).onclick = function () { sheetClose = null; closeSheet(true); onOk(); };
+    }
+    var IC = {
+        play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+        resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+        up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+        trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+        save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+        exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+        mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
+        pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>',
+        gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>'
+    };
+    function getRomData(g) {
+        return __awaiter(this, void 0, void 0, function () {
+            var r;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (g.builtin)
+                            return [2 /*return*/, g.data];
+                        if (g.temp)
+                            return [2 /*return*/, g.data];
+                        return [4 /*yield*/, Store.get('romdata', g.id)];
+                    case 1:
+                        r = _a.sent();
+                        return [2 /*return*/, r && r.data];
+                }
+            });
+        });
+    }
+    function slotsHTML(gameId, mode) {
+        return __awaiter(this, void 0, void 0, function () {
+            var states, by, slots;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, Store.prefix('states', gameId + ':')];
+                    case 1:
+                        states = _a.sent();
+                        by = {};
+                        states.forEach(function (s) { return by[s.slot] = s; });
+                        slots = mode === 'load' ? ['auto', 1, 2, 3] : [1, 2, 3, 4];
+                        return [2 /*return*/, '<div class="slots">' + slots.map(function (n) {
+                                var s = by[n];
+                                var label = n === 'auto' ? 'Auto' : 'Slot ' + n;
+                                return '<button class="slot" data-slot="' + n + '"' + (mode === 'load' && !s ? ' disabled style="opacity:.45"' : '') + '><div class="th">' +
+                                    (s && s.thumb ? '<img src="' + s.thumb + '" alt="">' : '<span>' + (mode === 'save' ? '+' : '–') + '</span>') + '</div><b>' + label + '</b>' + (s ? ago(s.time) : 'Vuoto') + '</button>';
+                            }).join('') + '</div>'];
+                }
+            });
+        });
+    }
+    function openGameSheet(g) {
+        return __awaiter(this, void 0, void 0, function () {
+            var save, states, auto, sizeKB, html, _a, _b, sh;
+            var _this = this;
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0: return [4 /*yield*/, Store.get('saves', g.id)];
+                    case 1:
+                        save = _c.sent();
+                        return [4 /*yield*/, Store.prefix('states', g.id + ':')];
+                    case 2:
+                        states = _c.sent();
+                        auto = states.find(function (s) { return s.slot === 'auto'; });
+                        sizeKB = Math.round(g.size / 1024);
+                        if (g.system === 'GBA')
+                            loadGbaCore().catch(function () { });
+                        html = '<h2>' + esc(g.name) + '</h2><div class="sub">' + (g.system === 'GBA' ? 'Game Boy Advance' : g.system === 'GBC' ? (g.cgbOnly ? 'Game Boy Color' : 'Game Boy Color · compatibile GB') : 'Game Boy') + ' · ' + (sizeKB >= 1024 ? (sizeKB / 1024).toFixed(1) + ' MB' : sizeKB + ' KB') + (g.title && g.title !== g.name ? ' · ' + esc(g.title) : '') + '</div>';
+                        html += '<div class="row"><button class="big-btn primary" id="gs-play">' + IC.play + 'Gioca</button>' + (auto ? '<button class="big-btn" id="gs-resume">' + IC.resume + 'Riprendi</button>' : '') + '</div>';
+                        if (!states.length) return [3 /*break*/, 4];
+                        _a = html;
+                        _b = '<h3>Stati salvati</h3>';
+                        return [4 /*yield*/, slotsHTML(g.id, 'load')];
+                    case 3:
+                        html = _a + (_b + (_c.sent()));
+                        _c.label = 4;
+                    case 4:
+                        html += '<h3>Salvataggio di gioco</h3><div class="list">' +
+                            '<div class="li"><div class="grow">' + (save ? 'Salvataggio presente<small>Aggiornato ' + ago(save.updated) + '</small>' : (g.battery ? 'Nessun salvataggio ancora<small>Si crea quando salvi dentro al gioco</small>' : 'Il gioco non usa la batteria<small>Usa gli stati salvati dal menu</small>')) + '</div></div>' +
+                            '<button class="li" id="gs-imp">' + IC.up + '<div class="grow">Importa salvataggio (.sav)</div></button>' +
+                            (save ? '<button class="li danger" id="gs-delsave">' + IC.trash + '<div class="grow">Elimina salvataggio</div></button>' : '') + '</div>';
+                        if (!g.builtin && !g.temp) {
+                            html += '<h3>Gioco</h3><div class="list"><button class="li" id="gs-ren">' + IC.edit + '<div class="grow">Rinomina</div></button>' +
+                                '<button class="li danger" id="gs-del">' + IC.trash + '<div class="grow">Rimuovi dalla libreria</div></button></div>';
+                        }
+                        sh = openSheet(html);
+                        $('#gs-play', sh).onclick = function () { closeSheet(true); startGame(g, null); };
+                        if (auto)
+                            $('#gs-resume', sh).onclick = function () { closeSheet(true); startGame(g, auto); };
+                        $$('.slot', sh).forEach(function (b) { return b.onclick = function () { var s = states.find(function (x) { return String(x.slot) === b.dataset.slot; }); if (s) {
+                            closeSheet(true);
+                            startGame(g, s);
+                        } }; });
+                        $('#gs-imp', sh).onclick = function () { pendingSavFor = g; $('#file-sav').value = ''; $('#file-sav').click(); };
+                        if (save)
+                            $('#gs-delsave', sh).onclick = function () { return confirmSheet('Eliminare il salvataggio?', 'I progressi salvati dentro al gioco andranno persi. Gli stati salvati restano.', 'Elimina', function () { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                                switch (_a.label) {
+                                    case 0: return [4 /*yield*/, Store.del('saves', g.id)];
+                                    case 1:
+                                        _a.sent();
+                                        toast('Salvataggio eliminato');
+                                        openGameSheet(g);
+                                        return [2 /*return*/];
+                                }
+                            }); }); }, function () { return openGameSheet(g); }); };
+                        if ($('#gs-ren', sh))
+                            $('#gs-ren', sh).onclick = function () {
+                                var s2 = openSheet('<h2>Rinomina</h2><div class="sub">&nbsp;</div><input class="tin" id="rn" value="' + esc(g.name) + '" maxlength="60"><div class="row" style="margin-top:14px"><button class="big-btn" id="rn-no">Annulla</button><button class="big-btn primary" id="rn-ok">Salva</button></div>', function () { return openGameSheet(g); });
+                                var inp = $('#rn', s2);
+                                setTimeout(function () { return inp.focus(); }, 250);
+                                var ok = function () { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                                    switch (_a.label) {
+                                        case 0:
+                                            g.name = inp.value.trim() || g.name;
+                                            return [4 /*yield*/, Store.put('games', g)];
+                                        case 1:
+                                            _a.sent();
+                                            sheetClose = null;
+                                            closeSheet(true);
+                                            renderLibrary();
+                                            openGameSheet(g);
+                                            return [2 /*return*/];
+                                    }
+                                }); }); };
+                                $('#rn-ok', s2).onclick = ok;
+                                inp.onkeydown = function (e) { if (e.key === 'Enter')
+                                    ok(); };
+                                $('#rn-no', s2).onclick = function () { return closeSheet(); };
+                            };
+                        if ($('#gs-del', sh))
+                            $('#gs-del', sh).onclick = function () { return confirmSheet('Rimuovere ' + g.name + '?', 'Verranno eliminati la ROM, il salvataggio e gli stati salvati di questo gioco.', 'Rimuovi', function () { return __awaiter(_this, void 0, void 0, function () {
+                                var _i, _a, s;
+                                return __generator(this, function (_b) {
+                                    switch (_b.label) {
+                                        case 0: return [4 /*yield*/, Store.del('games', g.id)];
+                                        case 1:
+                                            _b.sent();
+                                            return [4 /*yield*/, Store.del('romdata', g.id)];
+                                        case 2:
+                                            _b.sent();
+                                            return [4 /*yield*/, Store.del('saves', g.id)];
+                                        case 3:
+                                            _b.sent();
+                                            _i = 0;
+                                            return [4 /*yield*/, Store.prefix('states', g.id + ':')];
+                                        case 4:
+                                            _a = _b.sent();
+                                            _b.label = 5;
+                                        case 5:
+                                            if (!(_i < _a.length)) return [3 /*break*/, 8];
+                                            s = _a[_i];
+                                            return [4 /*yield*/, Store.del('states', s.id)];
+                                        case 6:
+                                            _b.sent();
+                                            _b.label = 7;
+                                        case 7:
+                                            _i++;
+                                            return [3 /*break*/, 5];
+                                        case 8:
+                                            renderLibrary();
+                                            toast('Gioco rimosso');
+                                            return [2 /*return*/];
+                                    }
+                                });
+                            }); }, function () { return openGameSheet(g); }); };
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    var pendingSavFor = null;
+    $('#file-sav').onchange = function (e) { return __awaiter(_this, void 0, void 0, function () {
+        var f, g, u8, prev;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    f = e.target.files[0];
+                    g = pendingSavFor;
+                    if (!f || !g)
+                        return [2 /*return*/];
+                    return [4 /*yield*/, readFile(f)];
+                case 1:
+                    u8 = _a.sent();
+                    return [4 /*yield*/, Store.get('saves', g.id)];
+                case 2:
+                    prev = _a.sent();
+                    return [4 /*yield*/, Store.put('saves', { id: g.id, ram: u8, rtc: prev ? prev.rtc : null, updated: Date.now() })];
+                case 3:
+                    _a.sent();
+                    toast('Salvataggio importato');
+                    if (current && current.id === g.id && gb) {
+                        if (gb.isGBA)
+                            gb.importSave(u8);
+                        else
+                            gb.cart.importSave({ ram: u8 });
+                    }
+                    else
+                        openGameSheet(g);
+                    return [2 /*return*/];
+            }
+        });
+    }); };
+    // ---------- Impostazioni ----------
+    var waitKey = null;
+    function openSettings(fromGame) {
+        var _this = this;
+        var palHTML = PALETTES.map(function (p) { return '<button class="pal' + (settings.palette === p.id ? ' on' : '') + '" data-p="' + p.id + '"><div class="sw">' +
+            p.bg.map(function (c) { return '<i style="background:#' + c.toString(16).padStart(6, '0') + '"></i>'; }).join('') + '</div>' + p.name + '</button>'; }).join('');
+        var seg = function (name, opts, cur) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
+        var tog = function (name, label, sub) { return '<button class="li" data-tog="' + name + '"><div class="grow">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="toggle' + (settings[name] ? ' on' : '') + '"></span></button>'; };
+        var html = '<h2>Impostazioni</h2><div class="sub">Valgono per tutti i giochi</div>' +
+            '<h3>Palette Game Boy classico</h3><div class="pals">' + palHTML + '</div><div class="note">I giochi Game Boy Color usano sempre i loro colori originali.</div>' +
+            '<h3>Colore del corpo</h3>' + seg('body', Object.keys(BODIES).map(function (k) { return [k, '<span class="swatch" style="background:' + BODIES[k].body + '"></span>' + BODIES[k].name]; }), settings.body) +
+            '<h3>Frecce e pulsanti</h3>' + seg('btnColor', [['auto', 'Automatico'], ['white', '<span class="swatch" style="background:#f3f3f5"></span>Bianchi'], ['black', '<span class="swatch" style="background:#111113"></span>Neri']], settings.btnColor) +
+            '<h3>Schermo</h3>' + seg('filter', [['pixel', 'Pixel nitidi'], ['lcd', 'Griglia LCD'], ['smooth', 'Morbido']], settings.filter) +
+            '<h3>Audio</h3><div class="list"><div class="li"><div class="grow">Volume</div><div style="flex:1.3"><input type="range" id="st-vol" min="0" max="1" step="0.05" value="' + settings.volume + '"></div></div></div>' +
+            '<h3>Controlli touch</h3>' + seg('touch', [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']], settings.touch) +
+            '<div class="list" style="margin-top:10px"><div class="li"><div class="grow">Opacità</div><div style="flex:1.3"><input type="range" id="st-op" min="0.2" max="1" step="0.05" value="' + settings.opacity + '"></div></div>' +
+            tog('haptics', 'Vibrazione alla pressione', 'Su Android; iPhone non la supporta dal browser') + tog('hideOnPad', 'Nascondi con un controller', 'Frecce e tasti spariscono quando colleghi un controller Bluetooth') + '</div>' +
+            '<h3>Avanti veloce</h3>' + seg('ffSpeed', [[2, '×2'], [3, '×3'], [4, '×4'], [8, '×8']], settings.ffSpeed) +
+            '<h3>Altro</h3><div class="list">' + tog('fps', 'Mostra FPS') + '</div>' +
+            '<h3>Tastiera</h3><div class="list">' + BTN_NAMES.map(function (b) { return '<button class="li" data-key="' + b[0] + '"><div class="grow">' + b[1] + '</div><span class="kbd">' + esc(keyLabel(settings.keys[b[0]])) + '</span></button>'; }).join('') + '</div>' +
+            '<button class="li" id="st-kreset" style="padding-left:2px;color:var(--accent);min-height:40px">Ripristina tasti predefiniti</button>' +
+            '<div class="note">Controller: collegalo e premi un tasto. Croce/levetta = frecce, tasto destro = A, tasto in basso = B, Start/Select, dorsali = L/R (GBA), grilletto destro = avanti veloce.</div>' +
+            (fromGame ? '' : '<h3>Dati</h3><div class="list"><button class="li danger" id="st-wipe">' + IC.trash + '<div class="grow">Cancella tutti i dati<small>ROM, salvataggi e stati</small></div></button></div>');
+        var sh = openSheet(html, function () { waitKey = null; if (fromGame)
+            openPauseMenu(); });
+        $$('.pal', sh).forEach(function (b) { return b.onclick = function () { settings.palette = b.dataset.p; saveSettings(); $$('.pal', sh).forEach(function (x) { return x.classList.toggle('on', x === b); }); applyPalette(); }; });
+        $$('[data-seg]', sh).forEach(function (s) { return $$('button', s).forEach(function (b) { return b.onclick = function () {
+            var k = s.dataset.seg;
+            settings[k] = k === 'ffSpeed' ? +b.dataset.v : b.dataset.v;
+            saveSettings();
+            $$('button', s).forEach(function (x) { return x.classList.toggle('on', x === b); });
+            applyVisual();
+        }; }); });
+        $$('[data-tog]', sh).forEach(function (b) { return b.onclick = function () { var k = b.dataset.tog; settings[k] = !settings[k]; saveSettings(); $('.toggle', b).classList.toggle('on', settings[k]); applyVisual(); }; });
+        $('#st-vol', sh).oninput = function (e) { settings.volume = +e.target.value; saveSettings(); };
+        $('#st-op', sh).oninput = function (e) { settings.opacity = +e.target.value; saveSettings(); applyVisual(); };
+        $$('[data-key]', sh).forEach(function (b) { return b.onclick = function () {
+            $$('.kbd', sh).forEach(function (k) { return k.classList.remove('wait'); });
+            var k = $('.kbd', b);
+            k.textContent = 'Premi…';
+            k.classList.add('wait');
+            waitKey = { btn: b.dataset.key, el: k };
+        }; });
+        $('#st-kreset', sh).onclick = function () { settings.keys = Object.assign({}, DEFAULT_KEYS); saveSettings(); $$('[data-key]', sh).forEach(function (b) { return $('.kbd', b).textContent = keyLabel(settings.keys[b.dataset.key]); }); toast('Tasti ripristinati'); };
+        if ($('#st-wipe', sh))
+            $('#st-wipe', sh).onclick = function () { return confirmSheet('Cancellare tutto?', 'Verranno eliminati tutte le ROM, i salvataggi e gli stati salvati in questo browser. Non si può annullare.', 'Cancella tutto', function () { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, Store.clear()];
+                    case 1:
+                        _a.sent();
+                        renderLibrary();
+                        toast('Dati cancellati');
+                        return [2 /*return*/];
+                }
+            }); }); }, function () { return openSettings(); }); };
+    }
+    function keyLabel(c) {
+        if (!c)
+            return '—';
+        var m = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Spazio', Enter: 'Invio', ShiftRight: 'Shift dx', ShiftLeft: 'Shift sx', Escape: 'Esc', Backspace: '⌫', ControlLeft: 'Ctrl sx', ControlRight: 'Ctrl dx', Tab: 'Tab' };
+        return m[c] || c.replace(/^Key/, '').replace(/^Digit/, '');
+    }
+    // ---------- Player ----------
+    var gb = null, current = null, running = false, paused = false, ffOn = false, ffHold = false, rafId = 0, acc = 0, last = 0;
+    var touchMask = 0, keyMask = 0, padMask = 0, imgData = null;
+    var canvas = $('#screen'), ctx = canvas.getContext('2d');
+    var fpsCount = 0, fpsT = 0, lastSaveCheck = 0;
+    function applyPalette() {
+        var p = PALETTES.find(function (x) { return x.id === settings.palette; }) || PALETTES[0];
+        if (gb && !gb.isGBA) {
+            gb.ppu.setShades(p.bg, p.o0, p.o1);
+        }
+    }
+    var padConnected = false, touchOverride = null;
+    function touchVisible() { if (touchOverride !== null)
+        return touchOverride; if (settings.hideOnPad && padConnected)
+        return false; return settings.touch === 'on' || (settings.touch === 'auto' && (('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches)); }
+    function applyVisual() {
+        var box = $('#screen-box');
+        var bd = BODIES[settings.body] || BODIES.black;
+        var bk = settings.btnColor === 'auto' ? (bd.dark ? 'white' : 'black') : settings.btnColor;
+        var bt = BTNS[bk] || BTNS.white;
+        var pv = $('#player').style;
+        pv.setProperty('--body', bd.body);
+        pv.setProperty('--ink', bd.ink);
+        pv.setProperty('--pill', bd.pill);
+        pv.setProperty('--bezel', bd.bezel);
+        pv.setProperty('--bezel-w', bd.bw + 'px');
+        pv.setProperty('--btn', bt.btn);
+        pv.setProperty('--btn-ink', bt.ink);
+        pv.setProperty('--btn-press', bt.press);
+        pv.setProperty('--btn-edge', (bk === 'black' && bd.dark) ? 'rgba(255,255,255,.16)' : (bk === 'white' && !bd.dark ? 'rgba(0,0,0,.12)' : 'transparent'));
+        var tc = document.querySelector('meta[name=theme-color]');
+        if (tc)
+            tc.setAttribute('content', running ? bd.body : '#0b0b10');
+        box.classList.toggle('lcd', settings.filter === 'lcd');
+        box.classList.toggle('smooth', settings.filter === 'smooth');
+        $('#fps').classList.toggle('hidden', !settings.fps);
+        $('#controls').style.setProperty('--cop', settings.opacity);
+        $('#ff-lbl').textContent = ffOn ? '×' + settings.ffSpeed : '×1';
+        layout();
+    }
+    var SW = 160, SH = 144, gbaInst = null, gbaLoading = null;
+    function loadGbaCore() {
+        if (window.GAMEPHONE_GBA_READY)
+            return Promise.resolve();
+        if (gbaLoading)
+            return gbaLoading;
+        gbaLoading = new Promise(function (res, rej) {
+            window.onGamephoneGba = res;
+            var sc = document.createElement('script');
+            sc.src = 'gba-core.js';
+            sc.onerror = function () { gbaLoading = null; rej(new Error('Core GBA non caricato')); };
+            document.head.appendChild(sc);
+        });
+        return gbaLoading;
+    }
+    function gbaCore() {
+        if (!gbaInst) {
+            gbaInst = new window.GameBoyAdvance();
+            gbaInst.logLevel = gbaInst.LOG_ERROR;
+            gbaInst.setLogger(function () { });
+            gbaInst.setBios(window.GAMEPHONE_GBA_BIOS);
+        }
+        return gbaInst;
+    }
+    function GBAMachine(core, data) {
+        this.isGBA = true;
+        this.core = core;
+        this.data = data;
+        this.dirty = false;
+        var self = this;
+        core.onSaveWrite = function () { self.dirty = true; };
+        this.load();
+    }
+    GBAMachine.prototype.load = function () {
+        var d = this.data;
+        if (!this.core.setRom(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)))
+            throw new Error('ROM GBA non valida');
+        var sv = this.core.mmu.save; // memoria di salvataggio vuota = 0xFF come sulle cartucce vere
+        if (sv && sv.buffer) {
+            try {
+                new Uint8Array(sv.buffer).fill(0xFF);
+            }
+            catch (e) { }
+        }
+    };
+    GBAMachine.prototype.setKeys = function (m) {
+        var g = 0;
+        if (m & K.A)
+            g |= 1;
+        if (m & K.B)
+            g |= 2;
+        if (m & K.SELECT)
+            g |= 4;
+        if (m & K.START)
+            g |= 8;
+        if (m & K.RIGHT)
+            g |= 16;
+        if (m & K.LEFT)
+            g |= 32;
+        if (m & K.UP)
+            g |= 64;
+        if (m & K.DOWN)
+            g |= 128;
+        if (m & K.R)
+            g |= 256;
+        if (m & K.L)
+            g |= 512;
+        this.core.keypad.currentDown = (~g) & 0x3FF;
+    };
+    GBAMachine.prototype.runFrame = function () { this.core.audio.masterVolume = settings.volume; this.core.advanceFrame(); };
+    GBAMachine.prototype.exportSave = function () { var s = this.core.mmu.save; return (s && s.buffer) ? new Uint8Array(s.buffer.slice(0)) : null; };
+    GBAMachine.prototype.importSave = function (u8) { if (!u8 || !this.core.mmu.save)
+        return; try {
+        this.core.setSavedata(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength));
+    }
+    catch (e) { } };
+    GBAMachine.prototype.reset = function () { this.load(); this.setAudio(true); };
+    GBAMachine.prototype.setAudio = function (on) { try {
+        this.core.audio.pause(!on);
+    }
+    catch (e) { } };
+    function startGame(g, state) {
+        return __awaiter(this, void 0, void 0, function () {
+            var isGBA, data, save, e_8, core;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        ensureAudio();
+                        isGBA = g.system === 'GBA';
+                        if (isGBA && window.GAMEPHONE_GBA_READY)
+                            gbaCore();
+                        return [4 /*yield*/, getRomData(g)];
+                    case 1:
+                        data = _a.sent();
+                        if (!data) {
+                            toast('ROM non trovata');
+                            return [2 /*return*/];
+                        }
+                        return [4 /*yield*/, Store.get('saves', g.id)];
+                    case 2:
+                        save = _a.sent();
+                        if (!isGBA) return [3 /*break*/, 7];
+                        _a.label = 3;
+                    case 3:
+                        _a.trys.push([3, 5, , 6]);
+                        return [4 /*yield*/, loadGbaCore()];
+                    case 4:
+                        _a.sent();
+                        return [3 /*break*/, 6];
+                    case 5:
+                        e_8 = _a.sent();
+                        toast('Non riesco a caricare l’emulatore GBA');
+                        return [2 /*return*/];
+                    case 6:
+                        SW = 240;
+                        SH = 160;
+                        canvas.width = 240;
+                        canvas.height = 160;
+                        core = gbaCore();
+                        core.setCanvasDirect(canvas);
+                        try {
+                            gb = new GBAMachine(core, data);
+                        }
+                        catch (e) {
+                            toast('ROM GBA non supportata');
+                            gb = null;
+                            return [2 /*return*/];
+                        }
+                        if (save && save.ram)
+                            gb.importSave(save.ram);
+                        imgData = null;
+                        try {
+                            if (core.audio.context && core.audio.context.state !== 'running')
+                                core.audio.context.resume();
+                        }
+                        catch (e) { }
+                        gb.setAudio(true);
+                        return [3 /*break*/, 8];
+                    case 7:
+                        SW = 160;
+                        SH = 144;
+                        canvas.width = 160;
+                        canvas.height = 144;
+                        gb = new GameBoy();
+                        try {
+                            gb.load(data);
+                        }
+                        catch (e) {
+                            toast('ROM non supportata');
+                            gb = null;
+                            return [2 /*return*/];
+                        }
+                        if (gb.cart.unsupported)
+                            toast('Tipo di cartuccia non riconosciuto: potrebbe non funzionare', 3000);
+                        current = g;
+                        applyPalette();
+                        if (save)
+                            gb.cart.importSave(save);
+                        if (state) {
+                            try {
+                                gb.loadState(state.state);
+                            }
+                            catch (e) {
+                                toast('Stato non caricabile, avvio normale');
+                                gb.load(data);
+                                if (save)
+                                    gb.cart.importSave(save);
+                                applyPalette();
+                            }
+                        }
+                        if (audio)
+                            gb.apu.setSampleRate(audio.ctx.sampleRate);
+                        imgData = ctx.createImageData(160, 144);
+                        _a.label = 8;
+                    case 8:
+                        current = g;
+                        $('#player').classList.toggle('gba', isGBA);
+                        document.body.classList.add('playing');
+                        $('#library').classList.add('hidden');
+                        $('#player').classList.remove('hidden');
+                        ffOn = false;
+                        running = true;
+                        setPaused(false);
+                        acc = 0;
+                        last = performance.now();
+                        $('#btn-ff').classList.remove('on');
+                        touchMask = keyMask = padMask = 0;
+                        applyVisual();
+                        draw();
+                        cancelAnimationFrame(rafId);
+                        rafId = requestAnimationFrame(loop);
+                        if (!g.builtin && !g.temp) {
+                            g.lastPlayed = Date.now();
+                            Store.put('games', g);
+                        }
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function draw() { if (imgData && gb && !gb.isGBA) {
+        imgData.data.set(gb.ppu.fb8);
+        ctx.putImageData(imgData, 0, 0);
+    } }
+    function loop(t) {
+        if (!running)
+            return;
+        rafId = requestAnimationFrame(loop);
+        var dt = t - last;
+        last = t;
+        if (dt > 250 || dt < 0)
+            dt = FRAME_MS;
+        pollPad();
+        if (paused)
+            return;
+        var m = sanitize(touchMask | keyMask | padMask);
+        gb.setKeys(gb.isGBA ? m : (m & 0xFF));
+        var mult = (ffOn || ffHold) ? settings.ffSpeed : 1;
+        acc += dt * mult;
+        var n = 0;
+        var t0 = performance.now();
+        try {
+            while (acc >= FRAME_MS && n < 12) {
+                gb.runFrame();
+                acc -= FRAME_MS;
+                n++;
+                if (performance.now() - t0 > 24) {
+                    acc = 0;
+                    break;
+                } // dispositivo lento: rallenta invece di bloccarsi
+            }
+        }
+        catch (e) {
+            setPaused(true);
+            toast('Il gioco si è bloccato: errore di emulazione', 3500);
+            try {
+                console.error(e);
+            }
+            catch (x) { }
+            return;
+        }
+        if (n >= 12)
+            acc = 0;
+        if (n) {
+            draw();
+            fpsCount += n;
+        }
+        if (t - fpsT >= 1000) {
+            if (settings.fps)
+                $('#fps').textContent = fpsCount + ' fps';
+            fpsCount = 0;
+            fpsT = t;
+        }
+        if (t - lastSaveCheck > 3000) {
+            lastSaveCheck = t;
+            persistBattery();
+        }
+    }
+    function sanitize(m) {
+        if ((m & 3) === 3)
+            m &= ~3;
+        if ((m & 12) === 12)
+            m &= ~12;
+        return m;
+    }
+    function persistBattery(force) {
+        return __awaiter(this, void 0, void 0, function () {
+            var ram, prev, s;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (!gb || !current)
+                            return [2 /*return*/];
+                        if (!gb.isGBA) return [3 /*break*/, 4];
+                        if (!gb.dirty && !force)
+                            return [2 /*return*/];
+                        ram = gb.exportSave();
+                        if (!ram)
+                            return [2 /*return*/];
+                        if (!(!gb.dirty && force)) return [3 /*break*/, 2];
+                        return [4 /*yield*/, Store.get('saves', current.id)];
+                    case 1:
+                        prev = _a.sent();
+                        if (!prev)
+                            return [2 /*return*/];
+                        _a.label = 2;
+                    case 2:
+                        gb.dirty = false;
+                        return [4 /*yield*/, Store.put('saves', { id: current.id, ram: ram, rtc: null, updated: Date.now() })];
+                    case 3:
+                        _a.sent();
+                        return [2 /*return*/];
+                    case 4:
+                        if (!gb.cart.ram.length)
+                            return [2 /*return*/];
+                        if (!gb.cart.dirty && !force)
+                            return [2 /*return*/];
+                        if (!gb.cart.battery) {
+                            gb.cart.dirty = false;
+                            return [2 /*return*/];
+                        }
+                        gb.cart.dirty = false;
+                        s = gb.cart.exportSave();
+                        return [4 /*yield*/, Store.put('saves', { id: current.id, ram: s.ram, rtc: s.rtc, updated: Date.now() })];
+                    case 5:
+                        _a.sent();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function thumb() { try {
+        return canvas.toDataURL('image/png');
+    }
+    catch (e) {
+        return null;
+    } }
+    function saveSlot(slot) {
+        return __awaiter(this, void 0, void 0, function () {
+            var st;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (!gb || gb.isGBA)
+                            return [2 /*return*/];
+                        st = { id: current.id + ':' + slot, gameId: current.id, slot: slot, state: gb.saveState(), thumb: thumb(), time: Date.now() };
+                        return [4 /*yield*/, Store.put('states', st)];
+                    case 1:
+                        _a.sent();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function exitGame() {
+        return __awaiter(this, void 0, void 0, function () {
+            var th;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        if (!gb)
+                            return [2 /*return*/];
+                        running = false;
+                        cancelAnimationFrame(rafId);
+                        return [4 /*yield*/, persistBattery(true)];
+                    case 1:
+                        _a.sent();
+                        if (!gb.isGBA) return [3 /*break*/, 2];
+                        gb.setAudio(false);
+                        return [3 /*break*/, 4];
+                    case 2: return [4 /*yield*/, saveSlot('auto')];
+                    case 3:
+                        _a.sent();
+                        _a.label = 4;
+                    case 4:
+                        th = thumb();
+                        if (!current.builtin) return [3 /*break*/, 6];
+                        return [4 /*yield*/, Store.put('games', { id: 'builtin:' + current.id, thumb: th, hidden: true })];
+                    case 5:
+                        _a.sent();
+                        return [3 /*break*/, 8];
+                    case 6:
+                        if (!!current.temp) return [3 /*break*/, 8];
+                        current.thumb = th;
+                        current.lastPlayed = Date.now();
+                        return [4 /*yield*/, Store.put('games', current)];
+                    case 7:
+                        _a.sent();
+                        _a.label = 8;
+                    case 8:
+                        gb = null;
+                        current = null;
+                        imgData = null;
+                        $('#player').classList.add('hidden');
+                        $('#library').classList.remove('hidden');
+                        document.body.classList.remove('playing');
+                        applyVisual();
+                        renderLibrary();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function setPaused(p) {
+        paused = p;
+        $('#pause-ind').classList.toggle('hidden', !p);
+        if (gb && gb.isGBA)
+            gb.setAudio(!p);
+        if (audio && audio.ctx.state === 'running' && p) { /* il callback produce silenzio */ }
+    }
+    function openPauseMenu() {
+        return __awaiter(this, void 0, void 0, function () {
+            var muted, html, _a, _b, _c, _d, sh, slotsEls;
+            var _this = this;
+            return __generator(this, function (_e) {
+                switch (_e.label) {
+                    case 0:
+                        if (!gb)
+                            return [2 /*return*/];
+                        setPaused(true);
+                        muted = settings.volume === 0;
+                        _a = '<h2>' + esc(current.name) + '</h2><div class="sub">In pausa</div>' +
+                            '<div class="row"><button class="big-btn primary" id="pm-resume">' + IC.play + 'Riprendi</button></div>';
+                        if (!gb.isGBA) return [3 /*break*/, 1];
+                        _b = '<div class="note" style="margin-top:14px">Nei giochi GBA usa il salvataggio dentro al gioco: viene registrato da solo. Gli stati salvati per ora sono solo per GB e GBC.</div>';
+                        return [3 /*break*/, 4];
+                    case 1:
+                        _c = '<h3>Salva stato</h3>';
+                        return [4 /*yield*/, slotsHTML(current.id, 'save')];
+                    case 2:
+                        _d = _c + (_e.sent()) +
+                            '<h3>Carica stato</h3>';
+                        return [4 /*yield*/, slotsHTML(current.id, 'load')];
+                    case 3:
+                        _b = _d + (_e.sent());
+                        _e.label = 4;
+                    case 4:
+                        html = _a +
+                            (_b) +
+                            '<h3>Opzioni</h3><div class="list">' +
+                            '<button class="li" id="pm-mute">' + (muted ? IC.mute : IC.sound) + '<div class="grow">' + (muted ? 'Audio disattivato' : 'Audio attivo') + '</div><span class="toggle' + (muted ? '' : ' on') + '"></span></button>' +
+                            '<button class="li" id="pm-touch">' + IC.pad + '<div class="grow">Frecce e tasti a schermo' + (padConnected ? '<small>Controller collegato</small>' : '') + '</div><span class="toggle' + (touchVisible() ? ' on' : '') + '"></span></button>' +
+                            '<button class="li" id="pm-sav">' + IC.up + '<div class="grow">Importa salvataggio (.sav)</div></button>' +
+                            '<button class="li" id="pm-set">' + IC.gear + '<div class="grow">Impostazioni</div></button>' +
+                            '<button class="li" id="pm-reset">' + IC.resume + '<div class="grow">Ricomincia il gioco</div></button>' +
+                            '<button class="li danger" id="pm-exit">' + IC.exit + '<div class="grow">Esci alla libreria<small>' + (gb.isGBA ? 'Il salvataggio del gioco viene conservato' : 'Lo stato attuale viene salvato in “Auto”') + '</small></div></button></div>';
+                        sh = openSheet(html, function () { return setPaused(false); });
+                        $('#pm-resume', sh).onclick = function () { return closeSheet(); };
+                        slotsEls = $$('.slots', sh);
+                        if (slotsEls.length === 2) {
+                            $$('.slot', slotsEls[0]).forEach(function (b) { return b.onclick = function () { return __awaiter(_this, void 0, void 0, function () { return __generator(this, function (_a) {
+                                switch (_a.label) {
+                                    case 0: return [4 /*yield*/, saveSlot(+b.dataset.slot)];
+                                    case 1:
+                                        _a.sent();
+                                        toast('Stato salvato nello slot ' + b.dataset.slot);
+                                        closeSheet();
+                                        return [2 /*return*/];
+                                }
+                            }); }); }; });
+                            $$('.slot', slotsEls[1]).forEach(function (b) { return b.onclick = function () { return __awaiter(_this, void 0, void 0, function () {
+                                var slot, s;
+                                return __generator(this, function (_a) {
+                                    switch (_a.label) {
+                                        case 0:
+                                            slot = b.dataset.slot === 'auto' ? 'auto' : +b.dataset.slot;
+                                            return [4 /*yield*/, Store.get('states', current.id + ':' + slot)];
+                                        case 1:
+                                            s = _a.sent();
+                                            if (!s)
+                                                return [2 /*return*/];
+                                            try {
+                                                gb.loadState(s.state);
+                                                applyPalette();
+                                                draw();
+                                                toast('Stato caricato');
+                                            }
+                                            catch (e) {
+                                                toast('Impossibile caricare lo stato');
+                                            }
+                                            closeSheet();
+                                            return [2 /*return*/];
+                                    }
+                                });
+                            }); }; });
+                        }
+                        $('#pm-mute', sh).onclick = function () { if (settings.volume === 0)
+                            settings.volume = settings._lastVol || 0.8;
+                        else {
+                            settings._lastVol = settings.volume;
+                            settings.volume = 0;
+                        } saveSettings(); sheetClose = null; closeSheet(true); openPauseMenu(); };
+                        $('#pm-touch', sh).onclick = function () { touchOverride = !touchVisible(); layout(); $('.toggle', $('#pm-touch', sh)).classList.toggle('on', touchOverride); };
+                        $('#pm-sav', sh).onclick = function () { pendingSavFor = current; $('#file-sav').value = ''; $('#file-sav').click(); };
+                        $('#pm-set', sh).onclick = function () { sheetClose = null; closeSheet(true); setTimeout(function () { setPaused(true); openSettings(true); }, 240); };
+                        $('#pm-reset', sh).onclick = function () { return confirmSheet('Ricominciare?', 'Il gioco ripartirà dall’inizio. I progressi non salvati andranno persi.', 'Ricomincia', function () { return __awaiter(_this, void 0, void 0, function () {
+                            var save;
+                            return __generator(this, function (_a) {
+                                switch (_a.label) {
+                                    case 0: return [4 /*yield*/, persistBattery(true)];
+                                    case 1:
+                                        _a.sent();
+                                        return [4 /*yield*/, Store.get('saves', current.id)];
+                                    case 2:
+                                        save = _a.sent();
+                                        if (gb.isGBA) {
+                                            gb.reset();
+                                            if (save)
+                                                gb.importSave(save.ram);
+                                        }
+                                        else {
+                                            gb.reset();
+                                            if (save)
+                                                gb.cart.importSave(save);
+                                            applyPalette();
+                                        }
+                                        setPaused(false);
+                                        return [2 /*return*/];
+                                }
+                            });
+                        }); }, function () { return openPauseMenu(); }); };
+                        $('#pm-exit', sh).onclick = function () { sheetClose = null; closeSheet(true); exitGame(); };
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    $('#btn-menu').onclick = function () { return openPauseMenu(); };
+    $('#btn-ff').onclick = function () { ffOn = !ffOn; $('#btn-ff').classList.toggle('on', ffOn); applyVisual(); };
+    // ---------- Audio ----------
+    var audio = null;
+    function ensureAudio() {
+        try {
+            if (!audio) {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC)
+                    return;
+                var actx = new AC();
+                var node = (actx.createScriptProcessor || actx.createJavaScriptNode).call(actx, 2048, 1, 2);
+                var lL_1 = 0, lR_1 = 0;
+                node.onaudioprocess = function (e) {
+                    var L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1), n = L.length;
+                    var apu = (gb && running && !paused) ? gb.apu : null;
+                    if (!apu) {
+                        for (var i = 0; i < n; i++) {
+                            lL_1 *= 0.99;
+                            lR_1 *= 0.99;
+                            L[i] = lL_1;
+                            R[i] = lR_1;
+                        }
+                        return;
+                    }
+                    var vol = settings.volume, bs = apu.bufSize;
+                    var avail = apu.available();
+                    var maxLat = n * 3;
+                    if (avail > maxLat) {
+                        apu.rpos = (apu.rpos + avail - maxLat) % bs;
+                        avail = maxLat;
+                    }
+                    for (var i = 0; i < n; i++) {
+                        if (avail > 0) {
+                            lL_1 = apu.bufL[apu.rpos];
+                            lR_1 = apu.bufR[apu.rpos];
+                            apu.rpos = (apu.rpos + 1) % bs;
+                            avail--;
+                        }
+                        else {
+                            lL_1 *= 0.995;
+                            lR_1 *= 0.995;
+                        }
+                        L[i] = lL_1 * vol;
+                        R[i] = lR_1 * vol;
+                    }
+                };
+                node.connect(actx.destination);
+                audio = { ctx: actx, node: node };
+            }
+            if (audio.ctx.state !== 'running')
+                audio.ctx.resume();
+        }
+        catch (e) { }
+    }
+    ['touchstart', 'touchend', 'click', 'keydown'].forEach(function (ev) { return document.addEventListener(ev, function () {
+        if (!running)
+            return;
+        try {
+            if (audio && audio.ctx.state !== 'running')
+                audio.ctx.resume();
+        }
+        catch (e) { }
+        try {
+            if (gbaInst && gbaInst.audio.context && gbaInst.audio.context.state !== 'running')
+                gbaInst.audio.context.resume();
+        }
+        catch (e) { }
+    }, true); });
+    // ---------- Layout ----------
+    function layout() {
+        var vh = window.innerHeight, vw = window.innerWidth;
+        document.documentElement.style.setProperty('--vh', vh + 'px');
+        if ($('#player').classList.contains('hidden'))
+            return;
+        var showTouch = touchVisible();
+        var ctr = $('#controls'), area = $('#screen-area'), box = $('#screen-box');
+        ctr.classList.toggle('hidden', !showTouch);
+        var cs = getComputedStyle(document.documentElement);
+        var st = parseFloat(cs.getPropertyValue('--st')) || 0, sb = parseFloat(cs.getPropertyValue('--sb')) || 0;
+        var sl = parseFloat(cs.getPropertyValue('--sl')) || 0, sr = parseFloat(cs.getPropertyValue('--sr')) || 0;
+        var landscape = vw > vh;
+        var bz = 2 * ((BODIES[settings.body] || BODIES.black).bw || 0);
+        var w, h;
+        var small = Math.min(vw, vh);
+        var dps = landscape ? Math.max(110, Math.min(150, small * 0.36)) : Math.max(120, Math.min(170, small * 0.42)), bs = Math.max(54, Math.min(74, small * (landscape ? 0.16 : 0.18)));
+        ctr.style.setProperty('--dps', dps + 'px');
+        ctr.style.setProperty('--bs', bs + 'px');
+        var el = function (n) { return $('[data-c="' + n + '"]', ctr); };
+        if (!showTouch || landscape) {
+            // schermo a tutta altezza, controlli ai lati
+            ctr.style.position = 'absolute';
+            setInset(ctr, '0');
+            ctr.style.minHeight = '0';
+            area.style.position = 'absolute';
+            setInset(area, '0');
+            area.style.padding = (st + (showTouch ? 8 : 56)) + 'px ' + (sr + 8) + 'px ' + (sb + 8) + 'px ' + (sl + 8) + 'px';
+            var availW = vw - sl - sr - 16 - bz, availH = vh - st - sb - (showTouch ? 16 : 70) - bz;
+            if (showTouch)
+                availW = Math.min(availW, vw - 2 * (dps + 28) - sl - sr);
+            var s = Math.min(availW / SW, availH / SH);
+            if (s >= 2)
+                s = Math.floor(s * 2) / 2;
+            w = SW * s;
+            h = SH * s;
+            if (showTouch) {
+                var midY = vh * 0.58;
+                place(el('dpad'), sl + 24, midY - dps / 2);
+                place(el('a'), vw - sr - 24 - bs, midY - bs * 1.05);
+                place(el('b'), vw - sr - 24 - bs * 2.15, midY - bs * 0.05);
+                place(el('select'), sl + 24 + dps / 2 - 76, vh - sb - 44);
+                place(el('start'), vw - sr - 24 - bs * 1.1 - 36 + 76 - 76, vh - sb - 44);
+                el('select').style.left = (sl + 24 + dps / 2 - 36) + 'px';
+                el('start').style.left = (vw - sr - 24 - bs * 1.08 - 36) + 'px';
+                place(el('l'), sl + 24, st + 56);
+                place(el('r'), vw - sr - 24 - 88, st + 56);
+            }
+        }
+        else {
+            ctr.style.position = 'relative';
+            setInset(ctr, '');
+            ctr.style.minHeight = '';
+            area.style.position = '';
+            setInset(area, '');
+            area.style.padding = (st + 52 + bz / 2) + 'px 10px ' + (10 + bz / 2) + 'px';
+            var availW = vw - 20 - bz;
+            var availH = vh - (st + 62) - (dps + 120 + sb) - bz;
+            var s = Math.min(availW / SW, Math.max(availH, 150) / SH);
+            if (s >= 2)
+                s = Math.floor(s * 4) / 4;
+            w = SW * s;
+            h = SH * s;
+            var ch = vh - (st + 62 + h + bz) - sb;
+            var midY = Math.max(dps / 2 + 10, Math.min(ch * 0.45, ch - dps / 2 - 60));
+            place(el('dpad'), 18 + sl, midY - dps / 2);
+            place(el('a'), vw - 18 - sr - bs, midY - bs * 0.95);
+            place(el('b'), vw - 18 - sr - bs * 2.1, midY - bs * 0.05 + 4);
+            var sy = Math.min(ch - 50, midY + dps / 2 + 22);
+            place(el('select'), vw / 2 - 82, sy);
+            place(el('start'), vw / 2 + 10, sy);
+            var ly = Math.max(6, midY - dps / 2 - 50);
+            place(el('l'), 18 + sl, ly);
+            place(el('r'), vw - 18 - sr - 88, ly);
+        }
+        box.style.width = Math.round(w) + 'px';
+        box.style.height = Math.round(h) + 'px';
+        var px = w / SW;
+        $('#lcd').style.backgroundSize = px + 'px ' + px + 'px';
+        setTimeout(cacheRects, 0);
+    }
+    function setInset(e, v) { e.style.top = v; e.style.right = v; e.style.bottom = v; e.style.left = v; }
+    function place(e, x, y) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
+    window.addEventListener('resize', layout);
+    window.addEventListener('orientationchange', function () { return setTimeout(layout, 300); });
+    // ---------- Input touch ----------
+    var rects = {};
+    function cacheRects() {
+        rects = {};
+        $$('#controls .ctl').forEach(function (e) { var r = e.getBoundingClientRect(); rects[e.dataset.c] = r; });
+    }
+    function hit(r, x, y, pad) { return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+    function maskFromPoints(pts) {
+        var m = 0;
+        for (var _i = 0, pts_1 = pts; _i < pts_1.length; _i++) {
+            var p = pts_1[_i];
+            var d = rects.dpad;
+            if (d && hit(d, p.x, p.y, d.width * 0.25)) {
+                var cx = d.left + d.width / 2, cy = d.top + d.height / 2, dx = p.x - cx, dy = p.y - cy;
+                var dz = d.width * 0.12;
+                if (Math.abs(dx) > dz || Math.abs(dy) > dz) {
+                    var ax = Math.abs(dx), ay = Math.abs(dy);
+                    if (ax > ay * 0.5)
+                        m |= dx > 0 ? K.RIGHT : K.LEFT;
+                    if (ay > ax * 0.5)
+                        m |= dy > 0 ? K.DOWN : K.UP;
+                }
+                continue;
+            }
+            var a = rects.a, b = rects.b;
+            var hitAB = false;
+            if (a && hit(a, p.x, p.y, 14)) {
+                m |= K.A;
+                hitAB = true;
+            }
+            if (b && hit(b, p.x, p.y, 14)) {
+                m |= K.B;
+                hitAB = true;
+            }
+            if (hitAB)
+                continue;
+            if (gb && gb.isGBA) {
+                if (rects.l && rects.l.width && hit(rects.l, p.x, p.y, 10))
+                    m |= K.L;
+                if (rects.r && rects.r.width && hit(rects.r, p.x, p.y, 10))
+                    m |= K.R;
+            }
+            if (rects.start && hit(rects.start, p.x, p.y, 10))
+                m |= K.START;
+            if (rects.select && hit(rects.select, p.x, p.y, 10))
+                m |= K.SELECT;
+        }
+        return m;
+    }
+    function setTouch(m) {
+        if (m === touchMask)
+            return;
+        var newly = m & ~touchMask;
+        if (newly && settings.haptics && navigator.vibrate) {
+            try {
+                navigator.vibrate(12);
+            }
+            catch (e) { }
+        }
+        touchMask = m;
+        var ctr = $('#controls');
+        var d = $('[data-c="dpad"]', ctr);
+        $('.u', d).classList.toggle('on', !!(m & K.UP));
+        $('.d', d).classList.toggle('on', !!(m & K.DOWN));
+        $('.l', d).classList.toggle('on', !!(m & K.LEFT));
+        $('.r', d).classList.toggle('on', !!(m & K.RIGHT));
+        $('[data-c="a"]', ctr).classList.toggle('on', !!(m & K.A));
+        $('[data-c="b"]', ctr).classList.toggle('on', !!(m & K.B));
+        $('[data-c="start"]', ctr).classList.toggle('on', !!(m & K.START));
+        $('[data-c="l"]', ctr).classList.toggle('on', !!(m & K.L));
+        $('[data-c="r"]', ctr).classList.toggle('on', !!(m & K.R));
+        $('[data-c="select"]', ctr).classList.toggle('on', !!(m & K.SELECT));
+    }
+    function onTouch(e) {
+        if (e.target.closest && e.target.closest('#topbar'))
+            return;
+        e.preventDefault();
+        if (!rects.dpad)
+            cacheRects();
+        var pts = [];
+        for (var i = 0; i < e.touches.length; i++)
+            pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY });
+        setTouch(maskFromPoints(pts));
+    }
+    var pl = $('#player');
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) { return pl.addEventListener(ev, onTouch, { passive: false }); });
+    var mouseDown = false;
+    pl.addEventListener('mousedown', function (e) { if (e.target.closest('#topbar'))
+        return; mouseDown = true; cacheRects(); setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
+    window.addEventListener('mousemove', function (e) { if (mouseDown)
+        setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
+    window.addEventListener('mouseup', function () { if (mouseDown) {
+        mouseDown = false;
+        setTouch(0);
+    } });
+    // ---------- Tastiera ----------
+    var KEYCODES = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 32: 'Space', 27: 'Escape', 16: 'ShiftRight', 8: 'Backspace', 9: 'Tab' };
+    function codeOf(e) { if (e.code)
+        return e.code; var k = e.keyCode; if (KEYCODES[k])
+        return KEYCODES[k]; if (k >= 65 && k <= 90)
+        return 'Key' + String.fromCharCode(k); if (k >= 48 && k <= 57)
+        return 'Digit' + String.fromCharCode(k); return 'K' + k; }
+    function keyBtn(code) { for (var k in settings.keys)
+        if (settings.keys[k] === code)
+            return k; return null; }
+    window.addEventListener('keydown', function (e) {
+        if (waitKey) {
+            e.preventDefault();
+            for (var k in settings.keys)
+                if (settings.keys[k] === codeOf(e))
+                    settings.keys[k] = '';
+            settings.keys[waitKey.btn] = codeOf(e);
+            saveSettings();
+            $$('#sheet [data-key]').forEach(function (b) { return $('.kbd', b).textContent = keyLabel(settings.keys[b.dataset.key]); });
+            waitKey.el.classList.remove('wait');
+            waitKey = null;
+            return;
+        }
+        if (!running)
+            return;
+        if (e.target && e.target.tagName === 'INPUT')
+            return;
+        var b = keyBtn(codeOf(e));
+        if (!b)
+            return;
+        e.preventDefault();
+        if (b === 'MENU') {
+            if (!e.repeat) {
+                if (sheetOpen())
+                    closeSheet();
+                else
+                    openPauseMenu();
+            }
+            return;
+        }
+        if (sheetOpen())
+            return;
+        if (b === 'FF') {
+            ffHold = true;
+            return;
+        }
+        keyMask |= K[b];
+    });
+    window.addEventListener('keyup', function (e) {
+        var b = keyBtn(codeOf(e));
+        if (!b)
+            return;
+        if (b === 'FF') {
+            ffHold = false;
+            return;
+        }
+        if (K[b])
+            keyMask &= ~K[b];
+    });
+    window.addEventListener('blur', function () { keyMask = 0; ffHold = false; });
+    // ---------- Controller ----------
+    var padPrevMenu = false;
+    function pollPad() {
+        if (!navigator.getGamepads)
+            return;
+        var m = 0, menu = false, ff = false;
+        var pads = navigator.getGamepads();
+        var any = false;
+        var _loop_1 = function (i) {
+            var p = pads[i];
+            if (!p || !p.connected)
+                return "continue";
+            any = true;
+            var bt = function (j) { return p.buttons[j] && p.buttons[j].pressed; };
+            if (bt(12))
+                m |= K.UP;
+            if (bt(13))
+                m |= K.DOWN;
+            if (bt(14))
+                m |= K.LEFT;
+            if (bt(15))
+                m |= K.RIGHT;
+            var ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+            if (ax < -0.5)
+                m |= K.LEFT;
+            if (ax > 0.5)
+                m |= K.RIGHT;
+            if (ay < -0.5)
+                m |= K.UP;
+            if (ay > 0.5)
+                m |= K.DOWN;
+            if (bt(1))
+                m |= K.A;
+            if (bt(0))
+                m |= K.B;
+            if (bt(3))
+                m |= K.A;
+            if (bt(2))
+                m |= K.B;
+            if (bt(9))
+                m |= K.START;
+            if (bt(8))
+                m |= K.SELECT;
+            if (bt(4))
+                m |= K.L;
+            if (bt(5))
+                m |= K.R;
+            if (bt(7))
+                ff = true;
+            if (bt(16))
+                menu = true;
+        };
+        for (var i = 0; i < pads.length; i++) {
+            _loop_1(i);
+        }
+        padMask = m;
+        if (any !== padConnected) {
+            padConnected = any;
+            layout();
+        }
+        if (ff !== padFF) {
+            padFF = ff;
+            ffHold = ff;
+        }
+        if (menu && !padPrevMenu) {
+            if (sheetOpen())
+                closeSheet();
+            else
+                openPauseMenu();
+        }
+        padPrevMenu = menu;
+    }
+    var padFF = false;
+    window.addEventListener('gamepadconnected', function (e) { toast('Controller collegato: ' + (e.gamepad.id || '').split('(')[0].trim().slice(0, 40)); padConnected = true; layout(); });
+    window.addEventListener('gamepaddisconnected', function () { setTimeout(function () { var ps = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(function (p) { return p && p.connected; }) : []; padConnected = ps.length > 0; layout(); toast('Controller scollegato'); }, 50); });
+    // ---------- Ciclo di vita ----------
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden && running) {
+            persistBattery(true);
+            if (!sheetOpen())
+                openPauseMenu();
+        }
+    });
+    window.addEventListener('pagehide', function () { if (running)
+        persistBattery(true); });
+    // ---------- Import ----------
+    $('#btn-add').onclick = function () { $('#file-add').value = ''; $('#file-add').click(); };
+    $('#tab-set').onclick = function () { $('#tab-set').classList.add('on'); $('#tab-lib').classList.remove('on'); openSettings(false); };
+    $('#tab-lib').onclick = function () { closeSheet(); window.scrollTo(0, 0); };
+    $('#file-add').onchange = function (e) { return __awaiter(_this, void 0, void 0, function () { var roms; return __generator(this, function (_a) {
+        switch (_a.label) {
+            case 0: return [4 /*yield*/, filesToRoms(Array.from(e.target.files))];
+            case 1:
+                roms = _a.sent();
+                if (roms.length)
+                    addRoms(roms);
+                return [2 /*return*/];
+        }
+    }); }); };
+    var dragN = 0;
+    document.addEventListener('dragenter', function (e) { e.preventDefault(); if (running)
+        return; if (++dragN === 1) {
+        var d = document.createElement('div');
+        d.className = 'drop-hint';
+        d.id = 'drop';
+        d.textContent = 'Rilascia per aggiungere alla libreria';
+        document.body.appendChild(d);
+    } });
+    document.addEventListener('dragleave', function (e) { if (--dragN <= 0) {
+        dragN = 0;
+        var d = $('#drop');
+        if (d)
+            d.remove();
+    } });
+    document.addEventListener('dragover', function (e) { return e.preventDefault(); });
+    document.addEventListener('drop', function (e) { return __awaiter(_this, void 0, void 0, function () {
+        var d, roms;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    e.preventDefault();
+                    dragN = 0;
+                    d = $('#drop');
+                    if (d)
+                        d.remove();
+                    if (running)
+                        return [2 /*return*/];
+                    return [4 /*yield*/, filesToRoms(Array.from(e.dataTransfer.files || []))];
+                case 1:
+                    roms = _a.sent();
+                    if (roms.length)
+                        addRoms(roms);
+                    return [2 /*return*/];
+            }
+        });
+    }); });
+    // ---------- Avvio ----------
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
+        try {
+            navigator.serviceWorker.register('sw.js').catch(function () { });
+        }
+        catch (e) { }
+    }
+    (function () {
+        return __awaiter(this, void 0, void 0, function () {
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        layout();
+                        return [4 /*yield*/, Store.open()];
+                    case 1:
+                        _a.sent();
+                        return [4 /*yield*/, renderLibrary()];
+                    case 2:
+                        _a.sent();
+                        // nasconde le voci "builtin:" usate solo per le miniature
+                        if (!Store.persistent)
+                            toast('Memoria del browser non disponibile: la libreria non verrà conservata', 3500);
+                        return [2 /*return*/];
+                }
+            });
+        });
+    })();
+    window.__gamephone = { get gb() { return gb; }, startGame: startGame, addRoms: addRoms };
+})();
+</script>
+</body>
+</html>
