@@ -8,7 +8,7 @@ Emulatore **Game Boy**, **Game Boy Color** e **Game Boy Advance** che gira nel b
 - Controlli touch piatti (bianchi o neri), colore del corpo personalizzabile
 - Tastiera, controller Bluetooth (i comandi a schermo si nascondono da soli)
 - Avanti veloce, palette per Game Boy classico, griglia LCD
-- Funziona offline dopo la prima apertura
+- Funziona offline dopo la prima apertura: service worker sui Safari recenti (iOS 11.3+), Application Cache sui più vecchi (iOS 9-11). La versione della cache viene rigenerata da `npm run build`
 
 ## Struttura
 ```

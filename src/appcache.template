@@ -1,0 +1,11 @@
+CACHE MANIFEST
+# Gamephone __VERSION__ (uso offline sui Safari senza service worker, es. iOS 9-11)
+index.html
+gba-core.js
+manifest.webmanifest
+apple-touch-icon.png
+icon-192.png
+icon-512.png
+
+NETWORK:
+*

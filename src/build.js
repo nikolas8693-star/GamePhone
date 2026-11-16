@@ -18,4 +18,12 @@ html = html.slice(0, i1 + 9) + app + html.slice(j1);
 html = html.replace('<script>\n/*CORE*/\n</script>', '<script>\n' + fs.readFileSync(S('polyfills.js'), 'utf8') + '\n</script>\n<script>\n' + core + '\n</script>');
 fs.writeFileSync(D('index.html'), html);
 fs.copyFileSync(S('vendor/gba-core.js'), D('gba-core.js'));
+// versione per la cache offline: cambia quando cambia il sito
+const crypto = require('crypto');
+const h = crypto.createHash('sha1');
+['index.html', 'gba-core.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'].forEach(f => h.update(fs.readFileSync(D(f))));
+const ver = h.digest('hex').slice(0, 10);
+fs.writeFileSync(D('sw.js'), fs.readFileSync(S('sw.template.js'), 'utf8').replace(/__VERSION__/g, ver));
+fs.writeFileSync(D('gamephone.appcache'), fs.readFileSync(S('appcache.template'), 'utf8').replace(/__VERSION__/g, ver));
+console.log('Versione offline: ' + ver);
 console.log('Fatto: docs/index.html (' + html.length + ' byte)');

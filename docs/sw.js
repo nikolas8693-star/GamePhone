@@ -1,10 +1,33 @@
-// Gamephone: cache per funzionare anche offline
-const CACHE = 'gamephone-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'gba-core.js'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  // rete prima (così gli aggiornamenti arrivano), cache se offline
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+/* Gamephone: service worker per l'uso offline (versione 2eb8075cb8) */
+var CACHE = 'gamephone-2eb8075cb8';
+var FILES = ['./', 'index.html', 'gba-core.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k.indexOf('gamephone-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+// Prima la cache (apertura istantanea e funziona senza rete);
+// gli aggiornamenti arrivano con una nuova versione di questo file.
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  if (req.url.indexOf(self.location.origin) !== 0) return;
+  var nav = req.mode === 'navigate';
+  e.respondWith(caches.open(CACHE).then(function (c) {
+    return c.match(nav ? 'index.html' : req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (r) {
+        if (r && r.ok && !nav) c.put(req, r.clone());
+        return r;
+      }).catch(function () { return c.match('index.html'); });
+    });
+  }));
 });
