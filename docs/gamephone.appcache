@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Gamephone 2eb8075cb8 (uso offline sui Safari senza service worker, es. iOS 9-11)
+# Gamephone d623f23306 (uso offline sui Safari senza service worker, es. iOS 9-11)
 index.html
 gba-core.js
 manifest.webmanifest

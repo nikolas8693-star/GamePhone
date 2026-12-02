@@ -6,6 +6,7 @@ Emulatore **Game Boy**, **Game Boy Color** e **Game Boy Advance** che gira nel b
 - Libreria di giochi (.gb, .gbc, .gba, .zip) salvata nel browser
 - Salvataggi automatici dentro al gioco, stati salvati (GB/GBC) con anteprima
 - Controlli touch piatti (bianchi o neri), colore del corpo personalizzabile
+- Comandi spostabili e ridimensionabili (layout separati per verticale e orizzontale)
 - Tastiera, controller Bluetooth (i comandi a schermo si nascondono da soli)
 - Avanti veloce, palette per Game Boy classico, griglia LCD
 - Funziona offline dopo la prima apertura: service worker sui Safari recenti (iOS 11.3+), Application Cache sui più vecchi (iOS 9-11). La versione della cache viene rigenerata da `npm run build`

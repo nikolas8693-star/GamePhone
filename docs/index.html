@@ -70,6 +70,24 @@ body.playing #tabbar{display:none}
 .sheet{width:100%;max-width:520px;max-height:calc(var(--vh) - var(--st) - 30px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-radius:24px 24px 0 0;padding:10px 20px calc(var(--sb) + 22px);transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.9,.3,1);-webkit-user-select:none}
 #backdrop.show .sheet{transform:none}
 @media (min-width:700px) and (min-height:500px){ #backdrop{align-items:center} .sheet{border-radius:24px;padding-bottom:22px} }
+.sheet{position:relative}
+.sheet-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--panel2);color:var(--muted);font-size:20px;line-height:32px;text-align:center;padding:0}
+.back-btn{display:inline-flex;align-items:center;color:var(--accent);font-weight:600;font-size:16px;padding:6px 8px 6px 0;margin:-4px 0 6px}
+.back-btn svg{width:20px;height:20px;margin-right:2px}
+#editbar{position:absolute;left:50%;top:calc(var(--st) + 10px);transform:translateX(-50%);z-index:20;width:calc(100% - 20px);max-width:360px;background:rgba(22,22,30,.94);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--text);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#editbar .eb-title{font-weight:700;font-size:14px;text-align:center}
+#editbar .eb-sub{color:var(--muted);font-size:12px;text-align:center;margin-top:2px}
+#editbar .eb-row{display:flex;align-items:center;margin-top:10px}
+#editbar .eb-row>*+*{margin-left:8px}
+#eb-name{flex:1;font-weight:600;font-size:14px}
+#editbar .eb-sz{width:38px;height:36px;border-radius:11px;background:var(--panel2);font-size:20px;font-weight:700}
+#eb-size{min-width:46px;text-align:center;font-weight:700;font-size:14px}
+#editbar .eb-btn{flex:1;height:40px;border-radius:12px;background:var(--panel2);font-weight:700;font-size:14px}
+#editbar .eb-btn.primary{background:var(--accent);color:#fff}
+#player.editing #topbar{display:none}
+#player.editing .ctl{outline:2px dashed rgba(143,125,255,.55);outline-offset:4px;opacity:1}
+#player.editing .ctl.sel{outline:2.5px solid var(--accent)}
+#player.editing .shbtn{display:flex}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
 .sheet h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
 .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
@@ -197,6 +215,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <button class="pill" id="btn-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
       <span id="fps" class="hidden"></span>
       <button class="pill" id="btn-ff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z"/></svg><span id="ff-lbl">×1</span></button>
+    </div>
+    <div id="editbar" class="hidden">
+      <div class="eb-title">Personalizza i comandi</div>
+      <div class="eb-sub">Trascina un comando per spostarlo · usa − e + per la dimensione</div>
+      <div class="eb-row"><span id="eb-name">Tocca un comando</span><button class="eb-sz" id="eb-minus">−</button><span id="eb-size">–</span><button class="eb-sz" id="eb-plus">+</button></div>
+      <div class="eb-row"><button class="eb-btn" id="eb-reset">Ripristina</button><button class="eb-btn primary" id="eb-done">Fine</button></div>
     </div>
     <div id="screen-area">
       <div id="screen-box"><canvas id="screen" width="160" height="144"></canvas><div id="lcd"></div><div id="pause-ind" class="hidden">IN PAUSA</div></div>
@@ -2315,7 +2339,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     var DEFAULT_KEYS = { UP: 'ArrowUp', DOWN: 'ArrowDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', A: 'KeyX', B: 'KeyZ', START: 'Enter', SELECT: 'ShiftRight', L: 'KeyA', R: 'KeyS', FF: 'Space', MENU: 'Escape' };
     // ---------- Impostazioni ----------
     var settings = (function () {
-        var def = { palette: 'dmg', filter: 'pixel', volume: 0.8, fps: false, haptics: true, opacity: 0.9, ffSpeed: 3, touch: 'auto', body: 'black', btnColor: 'auto', hideOnPad: true, keys: Object.assign({}, DEFAULT_KEYS) };
+        var def = { palette: 'dmg', filter: 'pixel', volume: 0.8, fps: false, haptics: true, opacity: 0.9, ffSpeed: 3, touch: 'auto', ctlScale: 1, layout: {}, body: 'black', btnColor: 'auto', hideOnPad: true, keys: Object.assign({}, DEFAULT_KEYS) };
         try {
             var s = JSON.parse(localStorage.getItem('gamephone.settings') || '{}');
             var out = Object.assign({}, def, s);
@@ -2762,10 +2786,13 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
     // ---------- Sheet ----------
     var sheetClose = null;
-    function openSheet(html, onClose) {
+    function openSheet(html, onClose, opts) {
         var bd = $('#backdrop'), sh = $('#sheet');
-        sh.innerHTML = '<div class="grab"></div>' + html;
+        sh.innerHTML = '<div class="grab"></div>' + ((opts && opts.noX) ? '' : '<button class="sheet-x" aria-label="Chiudi">×</button>') + html;
         sh.scrollTop = 0;
+        var x = $('.sheet-x', sh);
+        if (x)
+            x.onclick = function () { return closeSheet(); };
         bd.classList.remove('hidden');
         requestAnimationFrame(function () { return requestAnimationFrame(function () { return bd.classList.add('show'); }); });
         sheetClose = onClose || null;
@@ -3006,14 +3033,17 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
             p.bg.map(function (c) { return '<i style="background:#' + c.toString(16).padStart(6, '0') + '"></i>'; }).join('') + '</div>' + p.name + '</button>'; }).join('');
         var seg = function (name, opts, cur) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
         var tog = function (name, label, sub) { return '<button class="li" data-tog="' + name + '"><div class="grow">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="toggle' + (settings[name] ? ' on' : '') + '"></span></button>'; };
-        var html = '<h2>Impostazioni</h2><div class="sub">Valgono per tutti i giochi</div>' +
+        var html = '<button class="back-btn" id="st-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' + (fromGame ? 'Menu' : 'Indietro') + '</button>' +
+            '<h2>Impostazioni</h2><div class="sub">Valgono per tutti i giochi</div>' +
             '<h3>Palette Game Boy classico</h3><div class="pals">' + palHTML + '</div><div class="note">I giochi Game Boy Color usano sempre i loro colori originali.</div>' +
             '<h3>Colore del corpo</h3>' + seg('body', Object.keys(BODIES).map(function (k) { return [k, '<span class="swatch" style="background:' + BODIES[k].body + '"></span>' + BODIES[k].name]; }), settings.body) +
             '<h3>Frecce e pulsanti</h3>' + seg('btnColor', [['auto', 'Automatico'], ['white', '<span class="swatch" style="background:#f3f3f5"></span>Bianchi'], ['black', '<span class="swatch" style="background:#111113"></span>Neri']], settings.btnColor) +
             '<h3>Schermo</h3>' + seg('filter', [['pixel', 'Pixel nitidi'], ['lcd', 'Griglia LCD'], ['smooth', 'Morbido']], settings.filter) +
             '<h3>Audio</h3><div class="list"><div class="li"><div class="grow">Volume</div><div style="flex:1.3"><input type="range" id="st-vol" min="0" max="1" step="0.05" value="' + settings.volume + '"></div></div></div>' +
             '<h3>Controlli touch</h3>' + seg('touch', [['auto', 'Automatico'], ['on', 'Sempre'], ['off', 'Mai']], settings.touch) +
-            '<div class="list" style="margin-top:10px"><div class="li"><div class="grow">Opacità</div><div style="flex:1.3"><input type="range" id="st-op" min="0.2" max="1" step="0.05" value="' + settings.opacity + '"></div></div>' +
+            '<div class="list" style="margin-top:10px"><button class="li" id="st-edit">' + IC.pad + '<div class="grow">Sposta e ridimensiona i comandi<small>Trascina ogni tasto dove ti è più comodo</small></div></button>' +
+            '<div class="li"><div class="grow">Dimensione comandi</div><div style="flex:1.3"><input type="range" id="st-cs" min="0.6" max="1.5" step="0.05" value="' + settings.ctlScale + '"></div></div>' +
+            '<div class="li"><div class="grow">Opacità</div><div style="flex:1.3"><input type="range" id="st-op" min="0.2" max="1" step="0.05" value="' + settings.opacity + '"></div></div>' +
             tog('haptics', 'Vibrazione alla pressione', 'Su Android; iPhone non la supporta dal browser') + tog('hideOnPad', 'Nascondi con un controller', 'Frecce e tasti spariscono quando colleghi un controller Bluetooth') + '</div>' +
             '<h3>Avanti veloce</h3>' + seg('ffSpeed', [[2, '×2'], [3, '×3'], [4, '×4'], [8, '×8']], settings.ffSpeed) +
             '<h3>Altro</h3><div class="list">' + tog('fps', 'Mostra FPS') + '</div>' +
@@ -3023,7 +3053,10 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
             '<h3>Uso offline</h3><div class="list"><div class="li"><div class="grow" id="st-offline">' + offlineLabel() + '</div></div></div><div class="note">I giochi, i salvataggi e le impostazioni restano sul dispositivo: dopo la prima apertura con internet puoi giocare anche in aereo o senza rete. Per usarla così aggiungila alla schermata Home da Safari.</div>' +
             (fromGame ? '' : '<h3>Dati</h3><div class="list"><button class="li danger" id="st-wipe">' + IC.trash + '<div class="grow">Cancella tutti i dati<small>ROM, salvataggi e stati</small></div></button></div>');
         var sh = openSheet(html, function () { waitKey = null; if (fromGame)
-            openPauseMenu(); });
+            openPauseMenu(); }, { noX: true });
+        $('#st-back', sh).onclick = function () { return closeSheet(); };
+        $('#st-cs', sh).oninput = function (e) { settings.ctlScale = +e.target.value; saveSettings(); layout(); };
+        $('#st-edit', sh).onclick = function () { waitKey = null; sheetClose = null; closeSheet(true); setTimeout(startEditor, 240); };
         $$('.pal', sh).forEach(function (b) { return b.onclick = function () { settings.palette = b.dataset.p; saveSettings(); $$('.pal', sh).forEach(function (x) { return x.classList.toggle('on', x === b); }); applyPalette(); }; });
         $$('[data-seg]', sh).forEach(function (s) { return $$('button', s).forEach(function (b) { return b.onclick = function () {
             var k = s.dataset.seg;
@@ -3523,6 +3556,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
                             '<h3>Opzioni</h3><div class="list">' +
                             '<button class="li" id="pm-mute">' + (muted ? IC.mute : IC.sound) + '<div class="grow">' + (muted ? 'Audio disattivato' : 'Audio attivo') + '</div><span class="toggle' + (muted ? '' : ' on') + '"></span></button>' +
                             '<button class="li" id="pm-touch">' + IC.pad + '<div class="grow">Frecce e tasti a schermo' + (padConnected ? '<small>Controller collegato</small>' : '') + '</div><span class="toggle' + (touchVisible() ? ' on' : '') + '"></span></button>' +
+                            '<button class="li" id="pm-edit">' + IC.edit + '<div class="grow">Personalizza comandi<small>Sposta e ridimensiona frecce e tasti</small></div></button>' +
                             '<button class="li" id="pm-sav">' + IC.up + '<div class="grow">Importa salvataggio (.sav)</div></button>' +
                             '<button class="li" id="pm-set">' + IC.gear + '<div class="grow">Impostazioni</div></button>' +
                             '<button class="li" id="pm-reset">' + IC.resume + '<div class="grow">Ricomincia il gioco</div></button>' +
@@ -3573,6 +3607,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
                             settings._lastVol = settings.volume;
                             settings.volume = 0;
                         } saveSettings(); sheetClose = null; closeSheet(true); openPauseMenu(); };
+                        $('#pm-edit', sh).onclick = function () { sheetClose = null; closeSheet(true); setTimeout(startEditor, 240); };
                         $('#pm-touch', sh).onclick = function () { touchOverride = !touchVisible(); layout(); $('.toggle', $('#pm-touch', sh)).classList.toggle('on', touchOverride); };
                         $('#pm-sav', sh).onclick = function () { pendingSavFor = current; $('#file-sav').value = ''; $('#file-sav').click(); };
                         $('#pm-set', sh).onclick = function () { sheetClose = null; closeSheet(true); setTimeout(function () { setPaused(true); openSettings(true); }, 240); };
@@ -3756,8 +3791,175 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         box.style.height = Math.round(h) + 'px';
         var px = w / SW;
         $('#lcd').style.backgroundSize = px + 'px ' + px + 'px';
+        if (showTouch)
+            applyCustomControls(landscape, dps, bs, vw, vh);
         setTimeout(cacheRects, 0);
     }
+    var CTL_FONT = { a: 22, b: 22, select: 10, start: 10, l: 15, r: 15 };
+    var CTL_NAMES = { dpad: 'Frecce', a: 'Tasto A', b: 'Tasto B', select: 'Select', start: 'Start', l: 'Tasto L', r: 'Tasto R' };
+    function ctlBase(n, dps, bs) { return n === 'dpad' ? [dps, dps] : (n === 'a' || n === 'b') ? [bs, bs] : (n === 'l' || n === 'r') ? [88, 34] : [70, 26]; }
+    function orientKey(landscape) { return landscape ? 'land' : 'port'; }
+    function applyCustomControls(landscape, dps, bs, vw, vh) {
+        var ctr = $('#controls');
+        var lay = (settings.layout && settings.layout[orientKey(landscape)]) || {};
+        var cr = ctr.getBoundingClientRect();
+        Object.keys(CTL_NAMES).forEach(function (n) {
+            var e = $('[data-c="' + n + '"]', ctr);
+            if (!e)
+                return;
+            var base = ctlBase(n, dps, bs), c = lay[n] || {};
+            var k = (settings.ctlScale || 1) * (c.s || 1);
+            var w = base[0] * k, h = base[1] * k;
+            var cx = (parseFloat(e.style.left) || 0) + base[0] / 2, cy = (parseFloat(e.style.top) || 0) + base[1] / 2;
+            if (c.x != null) {
+                cx = c.x * vw - cr.left;
+                cy = c.y * vh - cr.top;
+            }
+            e.style.width = w + 'px';
+            e.style.height = h + 'px';
+            e.style.left = Math.round(cx - w / 2) + 'px';
+            e.style.top = Math.round(cy - h / 2) + 'px';
+            if (CTL_FONT[n])
+                e.style.fontSize = (CTL_FONT[n] * k) + 'px';
+            if (n === 'select' || n === 'start' || n === 'l' || n === 'r')
+                e.style.borderRadius = (h / 2.6) + 'px';
+        });
+    }
+    // ---------- Editor dei comandi ----------
+    var editing = null;
+    function startEditor() {
+        var pl = $('#player');
+        editing = { game: !!gb, sel: null, drag: null, wasGba: pl.classList.contains('gba') };
+        if (gb)
+            setPaused(true);
+        else {
+            SW = 160;
+            SH = 144;
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            $('#library').classList.add('hidden');
+            pl.classList.remove('hidden');
+            document.body.classList.add('playing');
+            applyVisual();
+        }
+        $('#pause-ind').classList.add('hidden');
+        touchOverride = true;
+        pl.classList.add('editing', 'gba');
+        $('#editbar').classList.remove('hidden');
+        layout();
+        updateEditBar();
+    }
+    function edLayout() {
+        var landscape = window.innerWidth > window.innerHeight;
+        if (!settings.layout)
+            settings.layout = {};
+        var k = orientKey(landscape);
+        if (!settings.layout[k])
+            settings.layout[k] = {};
+        return settings.layout[k];
+    }
+    function updateEditBar() {
+        $$('#controls .ctl').forEach(function (e) { return e.classList.toggle('sel', !!editing && e.dataset.c === editing.sel); });
+        var n = editing && editing.sel;
+        $('#eb-name').textContent = n ? CTL_NAMES[n] : 'Tocca un comando';
+        var c = n ? (edLayout()[n] || {}) : null;
+        $('#eb-size').textContent = n ? Math.round((settings.ctlScale || 1) * ((c && c.s) || 1) * 100) + '%' : '–';
+        $('#eb-minus').disabled = $('#eb-plus').disabled = !n;
+    }
+    function edStart(x, y) {
+        cacheRects();
+        var best = null, area = 1e9;
+        Object.keys(rects).forEach(function (n) {
+            var r = rects[n];
+            if (!r || !r.width)
+                return;
+            if (hit(r, x, y, 8) && r.width * r.height < area) {
+                best = n;
+                area = r.width * r.height;
+            }
+        });
+        if (!best) {
+            editing.drag = null;
+            return;
+        }
+        var r = rects[best];
+        editing.sel = best;
+        editing.drag = { n: best, ox: x - (r.left + r.width / 2), oy: y - (r.top + r.height / 2), w: r.width, h: r.height };
+        updateEditBar();
+    }
+    function edMove(x, y) {
+        var d = editing.drag;
+        if (!d)
+            return;
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var cx = Math.max(d.w / 2, Math.min(vw - d.w / 2, x - d.ox));
+        var cy = Math.max(d.h / 2, Math.min(vh - d.h / 2, y - d.oy));
+        var lay = edLayout();
+        var c = lay[d.n] || {};
+        lay[d.n] = { x: cx / vw, y: cy / vh, s: c.s || 1 };
+        layout();
+    }
+    function edEnd() { if (editing && editing.drag) {
+        editing.drag = null;
+        saveSettings();
+        setTimeout(cacheRects, 0);
+    } }
+    function edSize(delta) {
+        var n = editing && editing.sel;
+        if (!n)
+            return;
+        var lay = edLayout();
+        var c = lay[n] || {};
+        var ns = Math.max(0.5, Math.min(2.2, Math.round(((c.s || 1) + delta) * 100) / 100));
+        lay[n] = { x: c.x, y: c.y, s: ns };
+        if (c.x == null) {
+            delete lay[n].x;
+            delete lay[n].y;
+        }
+        saveSettings();
+        layout();
+        updateEditBar();
+    }
+    function stopEditor() {
+        if (!editing)
+            return;
+        var ed = editing;
+        editing = null;
+        saveSettings();
+        var pl = $('#player');
+        pl.classList.remove('editing');
+        if (!ed.wasGba)
+            pl.classList.remove('gba');
+        $('#editbar').classList.add('hidden');
+        $$('#controls .ctl').forEach(function (e) { return e.classList.remove('sel'); });
+        touchOverride = null;
+        if (ed.game && gb) {
+            pl.classList.toggle('gba', !!gb.isGBA);
+            layout();
+            openPauseMenu();
+        }
+        else {
+            pl.classList.add('hidden');
+            $('#library').classList.remove('hidden');
+            document.body.classList.remove('playing');
+            applyVisual();
+        }
+    }
+    $('#eb-minus').onclick = function () { return edSize(-0.1); };
+    $('#eb-plus').onclick = function () { return edSize(0.1); };
+    $('#eb-done').onclick = function () { return stopEditor(); };
+    $('#eb-reset').onclick = function () {
+        var k = orientKey(window.innerWidth > window.innerHeight);
+        if (settings.layout)
+            delete settings.layout[k];
+        settings.ctlScale = 1;
+        saveSettings();
+        if (editing)
+            editing.sel = null;
+        layout();
+        updateEditBar();
+        toast(k === 'land' ? 'Comandi in orizzontale ripristinati' : 'Comandi in verticale ripristinati');
+    };
     function setInset(e, v) { e.style.top = v; e.style.right = v; e.style.bottom = v; e.style.left = v; }
     function place(e, x, y) { e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; }
     window.addEventListener('resize', layout);
@@ -3836,9 +4038,19 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         $('[data-c="select"]', ctr).classList.toggle('on', !!(m & K.SELECT));
     }
     function onTouch(e) {
-        if (e.target.closest && e.target.closest('#topbar'))
+        if (e.target.closest && (e.target.closest('#topbar') || e.target.closest('#editbar')))
             return;
         e.preventDefault();
+        if (editing) {
+            var t = e.touches[0];
+            if (e.type === 'touchstart' && t)
+                edStart(t.clientX, t.clientY);
+            else if (e.type === 'touchmove' && t)
+                edMove(t.clientX, t.clientY);
+            else if (!e.touches.length)
+                edEnd();
+            return;
+        }
         if (!rects.dpad)
             cacheRects();
         var pts = [];
@@ -3849,13 +4061,23 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     var pl = $('#player');
     ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) { return pl.addEventListener(ev, onTouch, { passive: false }); });
     var mouseDown = false;
-    pl.addEventListener('mousedown', function (e) { if (e.target.closest('#topbar'))
-        return; mouseDown = true; cacheRects(); setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
-    window.addEventListener('mousemove', function (e) { if (mouseDown)
+    pl.addEventListener('mousedown', function (e) { if (e.target.closest('#topbar') || e.target.closest('#editbar'))
+        return; if (editing) {
+        mouseDown = true;
+        edStart(e.clientX, e.clientY);
+        return;
+    } mouseDown = true; cacheRects(); setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
+    window.addEventListener('mousemove', function (e) { if (mouseDown && editing) {
+        edMove(e.clientX, e.clientY);
+        return;
+    } if (mouseDown)
         setTouch(maskFromPoints([{ x: e.clientX, y: e.clientY }])); });
     window.addEventListener('mouseup', function () { if (mouseDown) {
         mouseDown = false;
-        setTouch(0);
+        if (editing)
+            edEnd();
+        else
+            setTouch(0);
     } });
     // ---------- Tastiera ----------
     var KEYCODES = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 32: 'Space', 27: 'Escape', 16: 'ShiftRight', 8: 'Backspace', 9: 'Tab' };
@@ -3878,6 +4100,10 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
             $$('#sheet [data-key]').forEach(function (b) { return $('.kbd', b).textContent = keyLabel(settings.keys[b.dataset.key]); });
             waitKey.el.classList.remove('wait');
             waitKey = null;
+            return;
+        }
+        if (editing && (e.key === 'Escape' || e.keyCode === 27)) {
+            stopEditor();
             return;
         }
         if (!running)

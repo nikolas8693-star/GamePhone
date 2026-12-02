@@ -1,5 +1,5 @@
-/* Gamephone: service worker per l'uso offline (versione 2eb8075cb8) */
-var CACHE = 'gamephone-2eb8075cb8';
+/* Gamephone: service worker per l'uso offline (versione d623f23306) */
+var CACHE = 'gamephone-d623f23306';
 var FILES = ['./', 'index.html', 'gba-core.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
